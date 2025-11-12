@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Student Wallet - User Profile">
+  <title>Student Wallet | Profile</title>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/992/992703.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      min-height: 100vh;
+      color: #333;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated background elements */
+    .background-elements {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .background-elements div {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 15s infinite linear;
+    }
+
+    .background-elements div:nth-child(1) {
+      width: 80px;
+      height: 80px;
+      top: 10%;
+      left: 15%;
+      animation-delay: 0s;
+      animation-duration: 20s;
+    }
+
+    .background-elements div:nth-child(2) {
+      width: 120px;
+      height: 120px;
+      top: 60%;
+      left: 5%;
+      animation-delay: 2s;
+      animation-duration: 18s;
+    }
+
+    .background-elements div:nth-child(3) {
+      width: 100px;
+      height: 100px;
+      top: 30%;
+      right: 10%;
+      animation-delay: 4s;
+      animation-duration: 22s;
+    }
+
+    .background-elements div:nth-child(4) {
+      width: 60px;
+      height: 60px;
+      bottom: 15%;
+      right: 20%;
+      animation-delay: 1s;
+      animation-duration: 17s;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.7;
+      }
+      50% {
+        transform: translateY(-30px) rotate(180deg);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(0) rotate(360deg);
+        opacity: 0.7;
+      }
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(to right, #2563eb, #1e40af);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+    }
+
+    .logo {
+      height: 50px;
+      width: auto;
+      margin-right: 15px;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.2));
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Profile header */
+    .profile-header {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      padding: 30px;
+      margin-bottom: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: slideIn 0.8s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(to right, #2563eb, #1e40af);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+    }
+
+    .profile-avatar i {
+      font-size: 50px;
+      color: white;
+    }
+
+    .profile-name {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #2563eb;
+      margin-bottom: 10px;
+    }
+
+    .profile-email {
+      font-size: 1.1rem;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 30px;
+      margin-top: 20px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #2563eb;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: #777;
+    }
+
+    /* Profile content */
+    .profile-content {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    @media (min-width: 992px) {
+      .profile-content {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .profile-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      padding: 30px;
+      animation: slideIn 0.8s ease;
+      animation-delay: 0.2s;
+      animation-fill-mode: both;
+    }
+
+    .profile-card:nth-child(2) {
+      animation-delay: 0.4s;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .card-header i {
+      font-size: 1.5rem;
+      color: #2563eb;
+      margin-right: 15px;
+    }
+
+    .card-header h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #2563eb;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 576px) {
+      .info-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .info-item {
+      margin-bottom: 15px;
+    }
+
+    .info-label {
+      font-size: 0.9rem;
+      color: #777;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .info-value {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #333;
+      padding: 10px 15px;
+      background: #f9f9ff;
+      border-radius: 10px;
+      border-left: 4px solid #2563eb;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, #2563eb, #1e40af);
+      color: white;
+      box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(37, 99, 235, 0.1);
+      color: #2563eb;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(37, 99, 235, 0.2);
+    }
+
+    /* Recent transactions */
+    .transactions-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .transaction-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #f9f9ff;
+      transition: all 0.3s ease;
+    }
+
+    .transaction-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .transaction-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .transaction-type {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .transaction-date {
+      font-size: 0.8rem;
+      color: #777;
+    }
+
+    .transaction-amount {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .transaction-amount.credit {
+      color: #27ae60;
+    }
+
+    .transaction-amount.debit {
+      color: #e74c3c;
+    }
+
+    .transaction-status {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .status-success {
+      background: rgba(39, 174, 96, 0.15);
+      color: #27ae60;
+    }
+
+    .status-pending {
+      background: rgba(241, 196, 15, 0.15);
+      color: #f39c12;
+    }
+
+    /* Loading spinner */
+    .loading {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid #3b82f6;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { 
+      to { 
+        transform: rotate(360deg); 
+      } 
+    }
+
+    /* Mobile-specific adjustments */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+      }
+
+      .nav-links {
+        justify-content: center;
+      }
+
+      .profile-stats {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+
+      .profile-header, .profile-card {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .container {
+        padding: 0 15px;
+      }
+
+      .profile-name {
+        font-size: 1.6rem;
+      }
+
+      .card-header h2 {
+        font-size: 1.3rem;
+      }
+
+      .info-value {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated background elements -->
+  <div class="background-elements">
+    <div></div>
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-container">
+      <img src="https://cdn-icons-png.flaticon.com/512/992/992703.png" alt="Student Wallet Logo" class="logo">
+      <h1>Student Wallet</h1>
+    </div>
+    <div class="nav-links">
+      <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+      <a href="profile.html" class="active"><i class="fas fa-user"></i> Profile</a>
+      <a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-avatar">
+        <i class="fas fa-user"></i>
+      </div>
+      <h1 class="profile-name" id="profileName">Loading...</h1>
+      <p class="profile-email" id="profileEmail">Loading...</p>
+      <div class="profile-stats">
+        <div class="stat-item">
+          <div class="stat-value" id="accountBalance">₹0.00</div>
+          <div class="stat-label">Account Balance</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="totalTransactions">0</div>
+          <div class="stat-label">Transactions</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="accountAge">0</div>
+          <div class="stat-label">Account Age (Days)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Content -->
+    <div class="profile-content">
+      <!-- Personal Information -->
+      <div class="profile-card">
+        <div class="card-header">
+          <i class="fas fa-id-card"></i>
+          <h2>Personal Information</h2>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Full Name</div>
+            <div class="info-value" id="fullName">Loading...</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Email Address</div>
+            <div class="info-value" id="email">Loading...</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Mobile Number</div>
+            <div class="info-value" id="mobileNo">Loading...</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Date of Birth</div>
+            <div class="info-value" id="dob">Loading...</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Age</div>
+            <div class="info-value" id="age">Loading...</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Pincode</div>
+            <div class="info-value" id="pincode">Loading...</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">City</div>
+            <div class="info-value" id="city">Loading...</div>
+          </div>
+          <div class="info-item full-width">
+            <div class="info-label">Full Address</div>
+            <div class="info-value" id="fullAddress">Loading...</div>
+          </div>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="editProfileBtn">
+            <i class="fas fa-edit"></i> Edit Profile
+          </button>
+          <button class="btn btn-secondary" id="changePasswordBtn">
+            <i class="fas fa-key"></i> Change Password
+          </button>
+        </div>
+      </div>
+
+      <!-- Account Information -->
+      <div class="profile-card">
+        <div class="card-header">
+          <i class="fas fa-wallet"></i>
+          <h2>Account Information</h2>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Account Number</div>
+            <div class="info-value" id="accountNumber">Loading...</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Account Type</div>
+            <div class="info-value" id="accountType">Student Wallet</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Account Status</div>
+            <div class="info-value" id="accountStatus">Active</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Member Since</div>
+            <div class="info-value" id="memberSince">Loading...</div>
+          </div>
+          <div class="info-item full-width">
+            <div class="info-label">Recent Transactions</div>
+            <div class="transactions-list" id="transactionsList">
+              <div class="transaction-item">
+                <div class="transaction-details">
+                  <div class="transaction-type">Loading transactions...</div>
+                  <div class="transaction-date">--</div>
+                </div>
+                <div class="transaction-amount">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="viewAllTransactionsBtn">
+            <i class="fas fa-list"></i> View All Transactions
+          </button>
+          <button class="btn btn-secondary" id="downloadStatementBtn">
+            <i class="fas fa-download"></i> Download Statement
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DOM elements
+    const $ = (id) => document.getElementById(id);
+    
+    // User data (in a real app, this would come from the server)
+    let userData = null;
+    let transactions = [];
+
+    // Format date function
+    const formatDate = (dateString) => {
+      const options = { year: 'numeric', month: 'long', day: 'numeric' };
+      return new Date(dateString).toLocaleDateString(undefined, options);
+    };
+
+    // Format currency function
+    const formatCurrency = (amount) => {
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR'
+      }).format(amount);
+    };
+
+    // Calculate account age in days
+    const calculateAccountAge = (createdAt) => {
+      const created = new Date(createdAt);
+      const now = new Date();
+      const diffTime = Math.abs(now - created);
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    };
+
+    // Load user data
+    const loadUserData = async () => {
+      try {
+        // In a real app, you would fetch this from your API
+        // For demo purposes, we'll use localStorage or mock data
+        
+        // Check if user data exists in localStorage (from login)
+        const storedUser = localStorage.getItem('currentUser');
+        
+        if (storedUser) {
+          userData = JSON.parse(storedUser);
+          displayUserData();
+          
+          // Fetch additional data like balance and transactions
+          await fetchUserBalance();
+          await fetchUserTransactions();
+        } else {
+          // If no user data in localStorage, redirect to login
+          window.location.href = 'login.html';
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+        showMessage('Error loading profile data. Please try again.', 'error');
+      }
+    };
+
+    // Display user data in the UI
+    const displayUserData = () => {
+      if (!userData) return;
+      
+      // Personal Information
+      $('profileName').textContent = userData.full_name;
+      $('profileEmail').textContent = userData.email;
+      $('fullName').textContent = userData.full_name;
+      $('email').textContent = userData.email;
+      $('mobileNo').textContent = userData.mobile_no;
+      $('dob').textContent = formatDate(userData.dob);
+      $('age').textContent = userData.age;
+      $('pincode').textContent = userData.pincode;
+      $('city').textContent = userData.city;
+      $('fullAddress').textContent = userData.full_address;
+      
+      // Account Information
+      $('accountNumber').textContent = userData.id ? `STU${String(userData.id).padStart(6, '0')}` : 'Loading...';
+      $('memberSince').textContent = userData.created_at ? formatDate(userData.created_at) : formatDate(new Date());
+      
+      // Account age
+      const accountAge = userData.created_at ? 
+        calculateAccountAge(userData.created_at) : 1;
+      $('accountAge').textContent = accountAge;
+    };
+
+    // Fetch user balance
+    const fetchUserBalance = async () => {
+      try {
+        // In a real app, you would fetch this from your API
+        // For demo, we'll use a mock value or localStorage
+        const balance = localStorage.getItem('userBalance') || 0;
+        $('accountBalance').textContent = formatCurrency(parseFloat(balance));
+      } catch (error) {
+        console.error('Error fetching balance:', error);
+        $('accountBalance').textContent = formatCurrency(0);
+      }
+    };
+
+    // Fetch user transactions
+    const fetchUserTransactions = async () => {
+      try {
+        // In a real app, you would fetch this from your API
+        // For demo, we'll use mock data
+        transactions = [
+          { date: '2023-05-15', type: 'Credit', amount: 5000, status: 'Success' },
+          { date: '2023-05-10', type: 'Debit', amount: 1500, status: 'Success' },
+          { date: '2023-05-05', type: 'Credit', amount: 3000, status: 'Success' },
+          { date: '2023-05-01', type: 'Debit', amount: 2000, status: 'Success' },
+          { date: '2023-04-25', type: 'Credit', amount: 10000, status: 'Success' }
+        ];
+        
+        displayTransactions();
+      } catch (error) {
+        console.error('Error fetching transactions:', error);
+        $('transactionsList').innerHTML = '<div class="transaction-item">Error loading transactions</div>';
+      }
+    };
+
+    // Display transactions
+    const displayTransactions = () => {
+      const transactionsList = $('transactionsList');
+      transactionsList.innerHTML = '';
+      
+      if (transactions.length === 0) {
+        transactionsList.innerHTML = '<div class="transaction-item">No transactions found</div>';
+        return;
+      }
+      
+      $('totalTransactions').textContent = transactions.length;
+      
+      transactions.slice(0, 5).forEach(transaction => {
+        const transactionItem = document.createElement('div');
+        transactionItem.className = 'transaction-item';
+        
+        const isCredit = transaction.type.toLowerCase() === 'credit';
+        const amountClass = isCredit ? 'credit' : 'debit';
+        const amountSign = isCredit ? '+' : '-';
+        
+        transactionItem.innerHTML = `
+          <div class="transaction-details">
+            <div class="transaction-type">${transaction.type}</div>
+            <div class="transaction-date">${formatDate(transaction.date)}</div>
+          </div>
+          <div class="transaction-amount ${amountClass}">
+            ${amountSign}${formatCurrency(transaction.amount)}
+          </div>
+        `;
+        
+        transactionsList.appendChild(transactionItem);
+      });
+    };
+
+    // Show message function
+    const showMessage = (text, type = '') => {
+      // In a real app, you would show a toast or notification
+      alert(text);
+    };
+
+    // Event listeners
+    $('editProfileBtn').addEventListener('click', () => {
+      showMessage('Edit profile functionality would open a form here.', 'info');
+    });
+
+    $('changePasswordBtn').addEventListener('click', () => {
+      showMessage('Change password functionality would open a form here.', 'info');
+    });
+
+    $('viewAllTransactionsBtn').addEventListener('click', () => {
+      showMessage('This would navigate to the transactions page.', 'info');
+    });
+
+    $('downloadStatementBtn').addEventListener('click', () => {
+      showMessage('This would download a PDF statement of your account.', 'info');
+    });
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadUserData();
+    });
+  </script>
+</body>
+</html>

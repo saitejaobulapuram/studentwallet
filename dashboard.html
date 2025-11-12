@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Wallet | Dashboard</title>
+
+  <!-- Tailwind CDN for quick styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --bg-1: #071129;
+      --bg-2: #082240;
+      --glass: rgba(255,255,255,0.04);
+      --muted: rgba(255,255,255,0.65);
+      --accent: linear-gradient(90deg,#2563eb,#7c3aed);
+      --success: #10b981;
+      --danger: #ef4444;
+      --card: rgba(255,255,255,0.04);
+    }
+
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,var(--bg-1),var(--bg-2));
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      min-height:100vh;
+    }
+
+    /* Glass cards */
+    .glass {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.04);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    }
+
+    /* small helpers */
+    .muted { color: var(--muted); }
+    .small { font-size: .85rem; }
+    .clickable { cursor:pointer; }
+
+    /* Notifications badge */
+    .notif-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--danger);
+      color:white;
+      width:18px;height:18px;border-radius:999px;
+      display:flex;align-items:center;justify-content:center;font-size:11px;
+    }
+
+    /* transaction item */
+    .txn:hover { transform: translateX(6px); background: rgba(255,255,255,0.02); }
+
+    /* responsive sidebar */
+    .sidebar { width:280px; min-width:220px; }
+    @media (max-width: 1024px) {
+      .sidebar { display:none; }
+    }
+    /* mobile drawer */
+    .drawer { transform: translateX(-120%); transition: transform .28s ease; }
+    .drawer.open { transform: translateX(0); }
+
+    /* profile img */
+    .avatar { width:44px;height:44px;border-radius:999px;object-fit:cover;border:1px solid rgba(255,255,255,0.06); }
+
+    /* shimmer for loading */
+    .shimmer {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(90deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.02) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <div class="flex h-screen max-w-7xl mx-auto p-4 gap-6">
+
+    <!-- SIDEBAR (desktop) -->
+    <aside class="sidebar glass p-5 hidden lg:flex flex-col">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center">
+          <i class="fas fa-wallet text-2xl text-blue-400"></i>
+        </div>
+        <div>
+          <div class="text-lg font-semibold">Student Wallet</div>
+          <div class="muted small">Secure • Student Banking</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 mt-2">
+        <a class="flex items-center gap-3 p-3 rounded-lg text-white bg-white/5 mb-2" href="#">
+          <i class="fas fa-home w-5"></i><span>Dashboard</span>
+        </a>
+        <a class="flex items-center gap-3 p-3 rounded-lg text-white/80 hover:bg-white/3 mb-2" href="addmoney.html">
+          <i class="fas fa-plus-circle w-5"></i><span>Add Money</span>
+        </a>
+        <a class="flex items-center gap-3 p-3 rounded-lg text-white/80 hover:bg-white/3 mb-2" href="transfer.html">
+          <i class="fas fa-paper-plane w-5"></i><span>Send Money</span>
+        </a>
+        <a class="flex items-center gap-3 p-3 rounded-lg text-white/80 hover:bg-white/3 mb-2" href="withdrawl.html">
+          <i class="fas fa-money-bill-wave w-5"></i><span>Withdraw</span>
+        </a>
+        <a class="flex items-center gap-3 p-3 rounded-lg text-white/80 hover:bg-white/3 mb-2" href="#">
+          <i class="fas fa-history w-5"></i><span>Transaction History</span>
+        </a>
+        <a class="flex items-center gap-3 p-3 rounded-lg text-white/80 hover:bg-white/3 mb-2" href="profile.html">
+          <i class="fas fa-cog w-5"></i><span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="mt-auto">
+        <div class="bg-white/3 p-3 rounded-lg mb-3 small">
+          <div class="font-semibold">Need help?</div>
+          <div class="muted">Contact support for account issues.</div>
+          <button class="mt-3 w-full py-2 rounded-md bg-white text-slate-900 font-medium">Contact</button>
+        </div>
+        <div class="text-xs muted text-center">v1.0 • Secure</div>
+      </div>
+    </aside>
+
+    <!-- MOBILE SIDEBAR DRAWER -->
+    <div id="mobileDrawer" class="drawer fixed top-0 left-0 bottom-0 z-50 w-64 p-4 glass lg:hidden">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
+            <i class="fas fa-wallet text-blue-400"></i>
+          </div>
+          <div>
+            <div class="font-semibold">Student Wallet</div>
+            <div class="muted small">Student Banking</div>
+          </div>
+        </div>
+        <button id="closeDrawer" class="text-white text-lg"><i class="fas fa-times"></i></button>
+      </div>
+
+      <nav>
+        <a class="block py-3 px-2 rounded-md hover:bg-white/5 mb-1" href="#">Dashboard</a>
+        <a class="block py-3 px-2 rounded-md hover:bg-white/5 mb-1" href="addmoney.html">Add Money</a>
+        <a class="block py-3 px-2 rounded-md hover:bg-white/5 mb-1" href="transfer.html">Send Money</a>
+        <a class="block py-3 px-2 rounded-md hover:bg-white/5 mb-1" href="withdrawl.html">Withdraw</a>
+        <a class="block py-3 px-2 rounded-md hover:bg-white/5 mb-1" href="#">Settings</a>
+      </nav>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col gap-6">
+
+      <!-- HEADER -->
+      <header class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <button id="openDrawerBtn" class="lg:hidden p-2 rounded-md glass"><i class="fas fa-bars"></i></button>
+
+          <div>
+            <h1 class="text-2xl font-bold">Dashboard</h1>
+            <p class="muted small" id="welcomeText">Welcome back</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- Notifications -->
+          <div class="relative">
+            <button id="notifBtn" class="glass p-2 rounded-full relative" title="Notifications">
+              <i class="fas fa-bell"></i>
+              <div id="notifBadge" class="notif-badge" style="display:none">0</div>
+            </button>
+
+            <!-- Notification panel -->
+            <div id="notifPanel" class="absolute right-0 mt-2 w-80 glass p-3 rounded-md shadow-lg hidden z-40">
+              <div class="flex items-center justify-between mb-2">
+                <div class="font-medium">Notifications</div>
+                <button id="clearNotifs" class="text-sm muted">Clear</button>
+              </div>
+              <div id="notifList" class="max-h-48 overflow-auto space-y-2">
+                <div class="muted small">No notifications</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile menu -->
+          <div class="relative">
+            <button id="profileBtn" class="flex items-center gap-2 p-1 rounded-md glass">
+              <img id="profileImg" class="avatar" alt="profile" src="" />
+              <div class="text-left">
+                <div id="userName" class="font-medium">User</div>
+                <div class="muted small" id="userEmail">email</div>
+              </div>
+            </button>
+
+            <div id="profileMenu" class="absolute right-0 mt-2 w-44 glass p-2 rounded-md shadow-lg hidden z-40">
+              <a href="#" class="block py-2 px-2 rounded hover:bg-white/5">Account settings</a>
+              <a href="#" id="viewProfile" class="block py-2 px-2 rounded hover:bg-white/5">View profile</a>
+              <button id="logoutBtn" class="w-full mt-2 py-2 rounded bg-red-600 text-white">Logout</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- TOP CARDS -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="glass p-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="muted small">Available balance</div>
+              <div id="balance" class="text-3xl font-bold mt-2">₹0.00</div>
+              <div class="muted small mt-1" id="balanceChange">—</div>
+            </div>
+            <div class="p-3 rounded-md bg-white/5">
+              <i class="fas fa-wallet text-2xl text-blue-300"></i>
+            </div>
+          </div>
+          <div class="mt-4 flex gap-2">
+            <button id="addMoneyBtn" class="flex-1 py-2 rounded-md bg-white text-slate-900 font-medium"><i class="fas fa-plus mr-2"></i>Add</button>
+            <button id="sendMoneyBtn" class="flex-1 py-2 rounded-md bg-white/5 hover:bg-white/10">Send</button>
+          </div>
+        </div>
+
+        <div class="glass p-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="muted small">Monthly spending</div>
+              <div id="monthlySpending" class="text-2xl font-semibold mt-2">₹0</div>
+              <div class="muted small mt-1">Overview of this month</div>
+            </div>
+            <div class="p-2 rounded-md bg-white/5">
+              <i class="fas fa-chart-line text-2xl text-indigo-300"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <canvas id="balanceChart" height="90"></canvas>
+          </div>
+        </div>
+
+        <div class="glass p-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="muted small">Savings goal</div>
+              <div class="text-2xl font-semibold mt-2" id="savingsPercent">0%</div>
+              <div class="muted small mt-1" id="savingsAmount">₹0 of ₹0</div>
+            </div>
+            <div class="p-2 rounded-md bg-white/5">
+              <i class="fas fa-piggy-bank text-2xl text-emerald-300"></i>
+            </div>
+          </div>
+          <div class="w-full bg-white/6 h-2 rounded-full mt-4">
+            <div id="savingsBar" class="h-2 rounded-full bg-emerald-500" style="width:0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN GRID -->
+      <section class="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- LEFT: Recent Transactions -->
+        <div class="lg:col-span-2 glass p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-semibold text-lg">Recent Transactions</h2>
+              <div class="muted small">Latest activity on your account</div>
+            </div>
+            <div>
+              <button id="exportBtn" class="py-2 px-3 rounded-md bg-white/5 hover:bg-white/10 small"><i class="fas fa-download mr-2"></i>Export</button>
+            </div>
+          </div>
+
+          <div id="transactionsList" class="space-y-3 overflow-auto" style="max-height:520px;">
+            <!-- transactions inserted here -->
+            <div class="muted small text-center py-6">Loading transactions...</div>
+          </div>
+
+          <div class="mt-4 text-center">
+            <button id="loadMore" class="py-2 px-4 rounded-md bg-white/5 hover:bg-white/10 small">Load more</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: Quick Actions & Spending -->
+        <aside class="glass p-5 space-y-4">
+          <div>
+            <h3 class="font-semibold">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-3 mt-3">
+              <button class="py-3 rounded-md bg-white/5 hover:bg-white/10 flex flex-col items-center small">
+                <i class="fas fa-qrcode text-xl mb-1"></i>Pay QR
+              </button>
+              <button class="py-3 rounded-md bg-white/5 hover:bg-white/10 flex flex-col items-center small">
+                <i class="fas fa-mobile-alt text-xl mb-1"></i>Recharge
+              </button>
+              <button class="py-3 rounded-md bg-white/5 hover:bg-white/10 flex flex-col items-center small">
+                <i class="fas fa-file-invoice-dollar text-xl mb-1"></i>Bill Pay
+              </button>
+              <button class="py-3 rounded-md bg-white/5 hover:bg-white/10 flex flex-col items-center small">
+                <i class="fas fa-gift text-xl mb-1"></i>Rewards
+              </button>
+            </div>
+          </div>
+
+          <hr class="border-white/6" />
+
+          <div>
+            <h3 class="font-semibold">Spending Breakdown</h3>
+            <div class="mt-3 flex items-center gap-3">
+              <div style="width:110px; height:110px;">
+                <canvas id="spendingDoughnut"></canvas>
+              </div>
+              <div class="flex-1">
+                <div id="spendLegend" class="small muted"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </section>
+
+      <footer class="muted small text-center py-4">© Student Wallet — Secure payments</footer>
+    </main>
+  </div>
+
+  <script>
+    // --------------------------
+    // State & DOM
+    // --------------------------
+    const user = (() => {
+      try { return JSON.parse(localStorage.getItem('user')) || {}; }
+      catch(e){ return {}; }
+    })();
+
+    // If not logged in, redirect to login
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    if (!isLoggedIn || !user || !user.id) {
+      // if no login, attempt small graceful redirect
+      window.location.href = 'login.html';
+    }
+
+    // DOM refs
+    const welcomeText = document.getElementById('welcomeText');
+    const userNameEl = document.getElementById('userName');
+    const userEmailEl = document.getElementById('userEmail');
+    const profileImg = document.getElementById('profileImg');
+    const balanceEl = document.getElementById('balance');
+    const balanceChangeEl = document.getElementById('balanceChange');
+    const transactionsList = document.getElementById('transactionsList');
+    const notifBtn = document.getElementById('notifBtn');
+    const notifPanel = document.getElementById('notifPanel');
+    const notifList = document.getElementById('notifList');
+    const notifBadge = document.getElementById('notifBadge');
+    const profileBtn = document.getElementById('profileBtn');
+    const profileMenu = document.getElementById('profileMenu');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const openDrawerBtn = document.getElementById('openDrawerBtn');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const closeDrawer = document.getElementById('closeDrawer');
+    const openDrawerBtnEl = document.getElementById('openDrawerBtn');
+    const loadMoreBtn = document.getElementById('loadMore');
+    const exportBtn = document.getElementById('exportBtn');
+    const addMoneyBtn = document.getElementById('addMoneyBtn');
+    const sendMoneyBtn = document.getElementById('sendMoneyBtn');
+
+    const balanceChartCtx = document.getElementById('balanceChart').getContext('2d');
+    const doughnutCtx = document.getElementById('spendingDoughnut').getContext('2d');
+    let balanceChart, spendingDoughnut;
+
+    // Basic UI fill
+    welcomeText.textContent = `Welcome back, ${user.full_name || 'Student'}`;
+    userNameEl.textContent = user.full_name || 'Student';
+    userEmailEl.textContent = user.email || '';
+
+    // Profile image handling: uses user.profile_image (URL or dataURL) or placeholder
+    function setProfileImage(url){
+      if (!url) {
+        profileImg.src = 'https://cdn-icons-png.flaticon.com/512/1077/1077114.png';
+        return;
+      }
+      // if relative path (no protocol) prepend origin if needed
+      if (/^data:|^https?:\/\//.test(url)) {
+        profileImg.src = url;
+      } else {
+        // assume it's a server path
+        const origin = window.location.origin;
+        profileImg.src = origin + (url.startsWith('/') ? '' : '/') + url;
+      }
+    }
+    setProfileImage(user.profile_image);
+
+    // --------------------------
+    // Utility & UX
+    // --------------------------
+    function formatCurrency(val) {
+      const n = Number(val || 0);
+      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showNotif(message, important=false) {
+      const el = document.createElement('div');
+      el.className = 'py-2 px-2 rounded-md bg-white/2 small';
+      el.textContent = message;
+      notifList.prepend(el);
+      // update badge
+      const count = notifList.children.length;
+      notifBadge.style.display = count ? 'flex' : 'none';
+      notifBadge.textContent = count;
+      // auto dismiss if not important
+      if (!important) setTimeout(()=> { el.remove(); notifBadge.textContent = Math.max(0, notifList.children.length); if (!notifList.children.length) { notifList.innerHTML = '<div class="muted small">No notifications</div>'; notifBadge.style.display='none'; } }, 8000);
+    }
+
+    // --------------------------
+    // Fetching balance & transactions
+    // --------------------------
+    let transactionsCache = [];
+    let lastBalance = null;
+    let page = 0;
+    async function fetchBalance() {
+      try {
+        const res = await fetch(`http://localhost:3000/balance/${user.id}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Network');
+        const data = await res.json();
+        if (data && data.success) {
+          const b = parseFloat(data.balance || 0);
+          if (lastBalance !== null) {
+            const diff = b - lastBalance;
+            const pct = lastBalance ? ((diff / lastBalance) * 100).toFixed(2) : 0;
+            balanceChangeEl.textContent = diff >= 0 ? `+${formatCurrency(diff)} (${pct}%)` : `${formatCurrency(diff)} (${pct}%)`;
+            balanceChangeEl.style.color = diff >= 0 ? 'var(--success)' : 'var(--danger)';
+          }
+          lastBalance = b;
+          balanceEl.textContent = formatCurrency(b);
+
+          // update balance chart dataset (push timestamped entries)
+          pushBalanceChartPoint(b);
+        } else {
+          balanceEl.textContent = '—';
+          balanceChangeEl.textContent = '';
+        }
+      } catch (err) {
+        console.error('Balance fetch failed', err);
+        balanceEl.textContent = '—';
+        balanceChangeEl.textContent = 'Error fetching balance';
+      }
+    }
+
+    async function fetchTransactions(replace=true) {
+      try {
+        const res = await fetch(`http://localhost:3000/transactions/${user.id}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Network');
+        const data = await res.json();
+        if (data && data.success) {
+          transactionsCache = data.transactions || [];
+          renderTransactions(transactionsCache.slice(0, 12));
+          updateSpendingInsights(transactionsCache);
+        } else {
+          transactionsList.innerHTML = `<div class="muted small text-center py-6">Unable to load transactions</div>`;
+        }
+      } catch (err) {
+        console.error('Transactions fetch failed', err);
+        transactionsList.innerHTML = `<div class="muted small text-center py-6">Error loading transactions</div>`;
+      }
+    }
+
+    function renderTransactions(txns) {
+      transactionsList.innerHTML = '';
+      if (!txns || txns.length === 0) {
+        transactionsList.innerHTML = `<div class="muted small text-center py-6">No transactions yet</div>`;
+        return;
+      }
+      txns.forEach(txn => {
+        const item = document.createElement('div');
+        item.className = 'txn p-3 rounded-md flex items-center justify-between transition';
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-3';
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'w-12 h-12 rounded-lg bg-white/3 flex items-center justify-center';
+        iconWrap.innerHTML = txn.type === 'Credit' ? '<i class="fas fa-arrow-down text-green-300"></i>' : '<i class="fas fa-arrow-up text-red-300"></i>';
+
+        const meta = document.createElement('div');
+        meta.innerHTML = `<div class="font-medium">${txn.description || txn.type}</div><div class="muted small">${new Date(txn.date).toLocaleString()}</div>`;
+
+        left.appendChild(iconWrap);
+        left.appendChild(meta);
+
+        const right = document.createElement('div');
+        right.className = 'text-right';
+        const amt = document.createElement('div');
+        amt.className = `font-semibold ${txn.type === 'Credit' ? 'text-emerald-300' : 'text-red-300'}`;
+        amt.textContent = (txn.type === 'Credit' ? '+' : '-') + formatCurrency(txn.amount);
+        const status = document.createElement('div');
+        status.className = 'muted small';
+        status.textContent = txn.status || '';
+
+        right.appendChild(amt);
+        right.appendChild(status);
+
+        item.appendChild(left);
+        item.appendChild(right);
+
+        transactionsList.appendChild(item);
+      });
+    }
+
+    // --------------------------
+    // Spending insights & charts
+    // --------------------------
+    // prepare charts
+    function initCharts() {
+      balanceChart = new Chart(balanceChartCtx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Balance',
+            data: [],
+            tension: 0.3,
+            borderWidth: 2,
+            pointRadius: 0,
+            fill: true,
+            backgroundColor: 'rgba(37,99,235,0.12)',
+            borderColor: 'rgba(99,102,241,0.9)'
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { display: false },
+            y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: 'rgba(255,255,255,0.7)' } }
+          }
+        }
+      });
+
+      spendingDoughnut = new Chart(doughnutCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Food', 'Shopping', 'Transport', 'Entertainment', 'Other'],
+          datasets: [{
+            data: [0,0,0,0,0],
+            borderWidth: 0,
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+        }
+      });
+    }
+
+    // push new point into balance chart (keeps 12 points)
+    function pushBalanceChartPoint(val) {
+      if (!balanceChart) return;
+      const labels = balanceChart.data.labels;
+      const data = balanceChart.data.datasets[0].data;
+      const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      labels.push(t);
+      data.push(Math.round(val));
+      if (labels.length > 12) { labels.shift(); data.shift(); }
+      balanceChart.update('none');
+    }
+
+    // compute spending breakdown from transactions
+    function updateSpendingInsights(txns) {
+      // naive category extraction (assumes txn.category present; fallback by description)
+      const categories = { Food:0, Shopping:0, Transport:0, Entertainment:0, Other:0 };
+      let monthlyTotal = 0;
+      const now = new Date();
+      const thisMonth = now.getMonth();
+      txns.forEach(t => {
+        const date = new Date(t.date);
+        if (date.getMonth() === thisMonth) {
+          const amt = Number(t.amount || 0);
+          if (t.type === 'Debit' || t.type === 'Withdrawal' || t.type === 'Payment') {
+            // categorize
+            const cat = (t.category || '').toLowerCase();
+            if (cat.includes('food') || /restaurant|cafe|dining/i.test(t.description||'')) categories.Food += amt;
+            else if (cat.includes('shop') || /store|amazon|flipkart|mall/i.test(t.description||'')) categories.Shopping += amt;
+            else if (cat.includes('trans') || /taxi|uber|ola|bus|metro/i.test(t.description||'')) categories.Transport += amt;
+            else if (cat.includes('ent') || /movie|netflix|cinema|concert/i.test(t.description||'')) categories.Entertainment += amt;
+            else categories.Other += amt;
+
+            monthlyTotal += amt;
+          }
+        }
+      });
+
+      // update doughnut
+      const data = Object.values(categories).map(v => Math.round(v));
+      spendingDoughnut.data.datasets[0].data = data;
+      spendingDoughnut.update();
+
+      // legend
+      const legendEl = document.getElementById('spendLegend');
+      if (monthlyTotal === 0) {
+        legendEl.innerHTML = '<div class="muted small">No spending this month</div>';
+        document.getElementById('monthlySpending').textContent = formatCurrency(0);
+      } else {
+        let html = '';
+        const keys = Object.keys(categories);
+        keys.forEach((k, i) => {
+          const v = categories[k];
+          const pct = monthlyTotal ? Math.round((v / monthlyTotal) * 100) : 0;
+          html += `<div class="flex items-center justify-between"><div>${k}</div><div class="font-medium">${formatCurrency(v)} <span class="muted small">(${pct}%)</span></div></div>`;
+        });
+        legendEl.innerHTML = html;
+        document.getElementById('monthlySpending').textContent = formatCurrency(monthlyTotal);
+      }
+    }
+
+    // --------------------------
+    // UI interactions
+    // --------------------------
+    notifBtn.addEventListener('click', (e) => {
+      notifPanel.classList.toggle('hidden');
+    });
+
+    profileBtn.addEventListener('click', (e) => {
+      profileMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!profileBtn.contains(e.target) && !profileMenu.contains(e.target)) profileMenu.classList.add('hidden');
+      if (!notifBtn.contains(e.target) && !notifPanel.contains(e.target)) notifPanel.classList.add('hidden');
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = 'login.html';
+    });
+
+    // mobile drawer
+    openDrawerBtnEl.addEventListener('click', () => mobileDrawer.classList.add('open'));
+    closeDrawer.addEventListener('click', () => mobileDrawer.classList.remove('open'));
+
+    // navigation quick actions
+    addMoneyBtn.addEventListener('click', () => window.location.href = 'addmoney.html');
+    sendMoneyBtn.addEventListener('click', () => window.location.href = 'transfer.html');
+    document.getElementById('viewProfile').addEventListener('click', () => alert('Profile page coming soon.'));
+
+    // load more (show more transactions)
+    loadMoreBtn.addEventListener('click', () => {
+      const shown = transactionsList.children.length;
+      const next = transactionsCache.slice(shown, shown + 12);
+      if (next.length) {
+        next.forEach(tx => {/* will re-render full for simplicity */});
+        renderTransactions(transactionsCache.slice(0, shown + 12));
+      } else {
+        loadMoreBtn.textContent = 'No more';
+        setTimeout(()=> loadMoreBtn.textContent = 'Load more', 1200);
+      }
+    });
+
+    // export CSV
+    exportBtn.addEventListener('click', () => {
+      if (!transactionsCache.length) return alert('No transactions to export');
+      let csv = 'date,description,type,amount,status\n';
+      transactionsCache.forEach(t => {
+        csv += `"${new Date(t.date).toISOString()}","${(t.description||'').replace(/"/g,'""')}","${t.type || ''}","${t.amount || 0}","${t.status || ''}"\n`;
+      });
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'transactions.csv'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // --------------------------
+    // Initialization
+    // --------------------------
+    initCharts();
+    fetchBalance();
+    fetchTransactions();
+
+    // push initial chart point from lastBalance if any
+    setTimeout(()=> { if (lastBalance !== null) pushBalanceChartPoint(lastBalance); }, 600);
+
+    // sample notifications on load
+    showNotif('Welcome back, ' + (user.full_name || 'Student') + '!');
+    showNotif('Your profile is ready', false);
+
+    // periodic refresh
+    setInterval(() => { fetchBalance(); fetchTransactions(); }, 4000);
+
+    // graceful error capture
+    window.addEventListener('error', (e) => console.error('Unhandled error', e));
+  </script>
+</body>
+</html>

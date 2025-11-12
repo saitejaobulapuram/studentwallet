@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add Funds | Student Wallet</title>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/992/992703.png"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --secondary: #2563eb;
+      --accent: #10b981;
+      --dark: #1f2937;
+      --light: #f9fafb;
+    }
+    
+    body {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+    }
+    
+    .card {
+      background: #fff;
+      border-radius: 1rem;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      transition: transform 0.2s ease-in-out;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .sidebar {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+    
+    .nav-item {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 0.5rem;
+      transition: all 0.3s ease;
+      color: white;
+      text-decoration: none;
+    }
+    
+    .nav-item:hover, .nav-item.active {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .nav-item i {
+      margin-right: 0.75rem;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .payment-method {
+      border: 2px solid #e5e7eb;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .payment-method:hover, .payment-method.selected {
+      border-color: var(--secondary);
+      background-color: #f0f7ff;
+    }
+    
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: #e5e7eb;
+      color: #6b7280;
+      font-weight: bold;
+      margin-right: 0.5rem;
+    }
+    
+    .step-indicator.active {
+      background-color: var(--secondary);
+      color: white;
+    }
+    
+    .step-indicator.completed {
+      background-color: var(--accent);
+      color: white;
+    }
+    
+    .amount-option {
+      border: 2px solid #e5e7eb;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .amount-option:hover, .amount-option.selected {
+      border-color: var(--secondary);
+      background-color: #f0f7ff;
+    }
+    
+    .qr-container {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex">
+  <!-- Sidebar -->
+  <div class="sidebar w-64 hidden md:block mr-6">
+    <div class="flex items-center mb-8">
+      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center mr-3">
+        <i class="fas fa-wallet text-blue-600"></i>
+      </div>
+      <h2 class="text-xl font-bold text-white">Student Wallet</h2>
+    </div>
+    
+    <div class="mb-8">
+      <a href="dashboard.html" class="nav-item">
+        <i class="fas fa-home"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item active">
+        <i class="fas fa-plus-circle"></i>
+        <span>Add Money</span>
+      </a>
+      <a href="transfer.html" class="nav-item">
+        <i class="fas fa-paper-plane"></i>
+        <span>Send Money</span>
+      </a>
+      <a href="withdrawl.html" class="nav-item">
+        <i class="fas fa-money-bill-wave"></i>
+        <span>Withdraw</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-history"></i>
+        <span>Transaction History</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </a>
+    </div>
+    
+    <div class="mt-auto">
+      <div class="bg-white bg-opacity-20 rounded-lg p-4 mb-4">
+        <p class="text-white text-sm">Need help with deposits?</p>
+        <button class="mt-2 bg-white text-blue-600 py-2 px-4 rounded-lg text-sm font-medium w-full">
+          Contact Support
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-1 max-w-4xl p-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-8">
+      <div>
+        <h1 class="text-3xl font-bold text-white">Add Funds</h1>
+        <p class="text-blue-100">Quick and secure deposits to your wallet</p>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="relative">
+          <button class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white p-3 rounded-full transition">
+            <i class="fas fa-bell"></i>
+          </button>
+        </div>
+        <div class="bg-white rounded-full p-1 flex items-center">
+          <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-2">
+            <i class="fas fa-user text-blue-600"></i>
+          </div>
+          <span class="text-blue-900 font-medium mr-2" id="userName"></span>
+          <button id="logoutBtn" class="text-gray-500 hover:text-red-500 ml-2">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Steps -->
+    <div class="card p-6 mb-6">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center">
+          <div class="step-indicator completed">
+            <i class="fas fa-check text-xs"></i>
+          </div>
+          <div class="text-sm font-medium text-gray-700">Select Amount</div>
+        </div>
+        <div class="flex-1 h-1 bg-green-500 mx-2"></div>
+        <div class="flex items-center">
+          <div class="step-indicator active">
+            2
+          </div>
+          <div class="text-sm font-medium text-gray-700">Payment Method</div>
+        </div>
+        <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+        <div class="flex items-center">
+          <div class="step-indicator">
+            3
+          </div>
+          <div class="text-sm font-medium text-gray-500">Confirmation</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Payment Methods -->
+        <div>
+          <h2 class="text-xl font-semibold text-gray-800 mb-4">Select Payment Method</h2>
+          
+          <div class="space-y-4 mb-6">
+            <div class="payment-method selected" data-method="upi">
+              <div class="flex items-center">
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                  <i class="fas fa-qrcode text-blue-600 text-xl"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-gray-800">UPI Payment</h3>
+                  <p class="text-sm text-gray-600">Instant transfer using UPI ID or QR</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="payment-method" data-method="card">
+              <div class="flex items-center">
+                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
+                  <i class="fas fa-credit-card text-purple-600 text-xl"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-gray-800">Debit/Credit Card</h3>
+                  <p class="text-sm text-gray-600">Pay using your card</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="payment-method" data-method="netbanking">
+              <div class="flex items-center">
+                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                  <i class="fas fa-university text-green-600 text-xl"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-gray-800">Net Banking</h3>
+                  <p class="text-sm text-gray-600">Transfer from your bank account</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Quick Amount Options -->
+          <div class="mb-6">
+            <h3 class="font-medium text-gray-700 mb-3">Quick Amounts</h3>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="amount-option" data-amount="100">
+                <p class="font-semibold text-gray-800">₹100</p>
+              </div>
+              <div class="amount-option" data-amount="500">
+                <p class="font-semibold text-gray-800">₹500</p>
+              </div>
+              <div class="amount-option selected" data-amount="1000">
+                <p class="font-semibold text-gray-800">₹1000</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Deposit Form -->
+          <form id="depositForm" class="space-y-5">
+            <div>
+              <label class="block text-gray-700 font-medium mb-2">Enter Amount (₹)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-3 text-gray-500">₹</span>
+                <input type="number" id="amount" min="1" required value="1000"
+                  class="w-full border rounded-lg px-10 py-3 focus:ring-2 focus:ring-blue-500 outline-none text-lg font-medium"/>
+              </div>
+            </div>
+            
+            <div id="upiSection">
+              <div class="mb-4">
+                <label class="block text-gray-700 font-medium mb-2">Transaction ID</label>
+                <input type="text" id="txnId" placeholder="Enter UPI Transaction ID" required
+                  class="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"/>
+              </div>
+            </div>
+            
+            <div id="cardSection" class="hidden">
+              <!-- Card payment fields would go here -->
+              <p class="text-gray-500 text-center py-4">Card payment integration would be implemented here</p>
+            </div>
+            
+            <div id="netbankingSection" class="hidden">
+              <!-- Net banking fields would go here -->
+              <p class="text-gray-500 text-center py-4">Net banking integration would be implemented here</p>
+            </div>
+            
+            <button type="submit"
+              class="w-full bg-green-600 hover:bg-green-700 text-white py-4 rounded-xl font-semibold transition transform hover:scale-105 flex items-center justify-center shadow-md">
+              <i class="fas fa-lock mr-2"></i>
+              Confirm Deposit
+            </button>
+          </form>
+        </div>
+        
+        <!-- UPI QR Code Section -->
+        <div>
+          <div class="qr-container mb-6">
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Scan to Pay</h3>
+            <p class="text-gray-600 text-center mb-4">Use any UPI app to scan this code</p>
+            <canvas id="upiQR" class="mx-auto mb-4 border rounded-lg"></canvas>
+            <p class="text-sm text-gray-500 text-center">UPI ID: <span class="font-mono font-semibold">9133644626@ibl</span></p>
+          </div>
+          
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <h4 class="font-semibold text-blue-800 mb-2 flex items-center">
+              <i class="fas fa-info-circle mr-2"></i>
+              Deposit Instructions
+            </h4>
+            <ul class="text-sm text-blue-700 space-y-2">
+              <li class="flex items-start">
+                <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                <span>Send money to the UPI ID shown above</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                <span>Keep the transaction ID for verification</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                <span>Funds will be added within 5-10 minutes</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                <span>Contact support if you face any issues</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Recent Deposits -->
+    <div class="card p-6">
+      <h3 class="text-xl font-semibold text-gray-800 mb-4">Recent Deposits</h3>
+      <div id="recentDeposits" class="space-y-3">
+        <!-- Recent deposits will be loaded here -->
+        <div class="text-center py-4 text-gray-500">
+          <i class="fas fa-receipt text-3xl mb-2 opacity-50"></i>
+          <p>No recent deposits</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Modal -->
+  <div id="statusModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 text-center">
+      <div id="statusIcon" class="text-5xl mb-4">
+        <i class="fas fa-check-circle text-green-500"></i>
+      </div>
+      <h3 id="statusTitle" class="text-2xl font-bold text-gray-800 mb-2">Deposit Successful!</h3>
+      <p id="statusMessage" class="text-gray-600 mb-6">Your funds will be added to your wallet shortly.</p>
+      <button id="closeStatus" class="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-medium w-full">
+        Continue
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    const isLoggedIn = localStorage.getItem("isLoggedIn");
+
+    if (!isLoggedIn || !user) {
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("userName").textContent = user.full_name;
+
+    // Generate QR code for UPI
+    QRCode.toCanvas(document.getElementById("upiQR"), "upi://pay?pa=9133644626@ibl", {
+      width: 200,
+      height: 200,
+      margin: 1
+    }, function (error) {
+      if (error) console.error(error);
+    });
+
+    // Payment method selection
+    document.querySelectorAll('.payment-method').forEach(method => {
+      method.addEventListener('click', function() {
+        document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+        this.classList.add('selected');
+        
+        // Show/hide relevant form sections
+        const methodType = this.getAttribute('data-method');
+        document.getElementById('upiSection').classList.add('hidden');
+        document.getElementById('cardSection').classList.add('hidden');
+        document.getElementById('netbankingSection').classList.add('hidden');
+        
+        document.getElementById(`${methodType}Section`).classList.remove('hidden');
+      });
+    });
+
+    // Amount selection
+    document.querySelectorAll('.amount-option').forEach(option => {
+      option.addEventListener('click', function() {
+        document.querySelectorAll('.amount-option').forEach(o => o.classList.remove('selected'));
+        this.classList.add('selected');
+        document.getElementById('amount').value = this.getAttribute('data-amount');
+      });
+    });
+
+    // Handle deposit request form submission
+    document.getElementById("depositForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const amount = document.getElementById("amount").value.trim();
+      const txnId = document.getElementById("txnId").value.trim();
+      const statusModal = document.getElementById("statusModal");
+      const statusIcon = document.getElementById("statusIcon");
+      const statusTitle = document.getElementById("statusTitle");
+      const statusMessage = document.getElementById("statusMessage");
+
+      if (!amount || !txnId) {
+        statusIcon.innerHTML = '<i class="fas fa-exclamation-triangle text-yellow-500"></i>';
+        statusTitle.textContent = "Missing Information";
+        statusMessage.textContent = "Please fill in all fields before submitting.";
+        statusModal.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const res = await fetch("http://localhost:3000/depositreq", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: user.id,
+            amount: parseFloat(amount),
+            txnId: txnId
+          })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          statusIcon.innerHTML = '<i class="fas fa-check-circle text-green-500"></i>';
+          statusTitle.textContent = "Deposit Request Submitted!";
+          statusMessage.textContent = "Your deposit request has been received. Funds will be added to your wallet after verification.";
+        } else {
+          statusIcon.innerHTML = '<i class="fas fa-times-circle text-red-500"></i>';
+          statusTitle.textContent = "Request Failed";
+          statusMessage.textContent = data.message || "There was an error processing your request. Please try again.";
+        }
+        
+        statusModal.classList.remove("hidden");
+        document.getElementById("depositForm").reset();
+        document.getElementById("amount").value = "1000";
+        
+      } catch (err) {
+        console.error("Error:", err);
+        statusIcon.innerHTML = '<i class="fas fa-times-circle text-red-500"></i>';
+        statusTitle.textContent = "Server Error";
+        statusMessage.textContent = "Unable to process your request. Please try again later.";
+        statusModal.classList.remove("hidden");
+      }
+    });
+
+    // Close status modal
+    document.getElementById("closeStatus").addEventListener("click", function() {
+      document.getElementById("statusModal").classList.add("hidden");
+    });
+
+    // Logout functionality
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "login.html";
+    });
+
+    // Fetch recent deposits
+    async function fetchRecentDeposits() {
+      try {
+        const res = await fetch(`http://localhost:3000/transactions/${user.id}`);
+        const data = await res.json();
+        if (data.success) {
+          const deposits = data.transactions.filter(t => t.type === 'Credit').slice(0, 3);
+          const container = document.getElementById("recentDeposits");
+          
+          if (deposits.length === 0) {
+            container.innerHTML = `
+              <div class="text-center py-4 text-gray-500">
+                <i class="fas fa-receipt text-3xl mb-2 opacity-50"></i>
+                <p>No recent deposits</p>
+              </div>
+            `;
+          } else {
+            container.innerHTML = deposits.map(deposit => `
+              <div class="flex justify-between items-center p-3 border border-gray-200 rounded-lg">
+                <div>
+                  <p class="font-medium text-gray-800">Deposit</p>
+                  <p class="text-sm text-gray-500">${new Date(deposit.date).toLocaleDateString()}</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-semibold text-green-600">+₹${parseFloat(deposit.amount).toFixed(2)}</p>
+                  <p class="text-sm text-gray-500">${deposit.status}</p>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching recent deposits:", err);
+      }
+    }
+
+    // Load recent deposits
+    fetchRecentDeposits();
+  </script>
+</body>
+</html>

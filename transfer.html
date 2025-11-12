@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Send Money | Student Wallet</title>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/992/992703.png"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --secondary: #2563eb;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --dark: #1f2937;
+      --light: #f9fafb;
+    }
+    
+    body {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+    }
+    
+    .card {
+      background: #fff;
+      border-radius: 1rem;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      transition: transform 0.2s ease-in-out;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .sidebar {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+    
+    .nav-item {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 0.5rem;
+      transition: all 0.3s ease;
+      color: white;
+      text-decoration: none;
+    }
+    
+    .nav-item:hover, .nav-item.active {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .nav-item i {
+      margin-right: 0.75rem;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .contact-item {
+      border: 2px solid #e5e7eb;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .contact-item:hover, .contact-item.selected {
+      border-color: var(--secondary);
+      background-color: #f0f7ff;
+    }
+    
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: #e5e7eb;
+      color: #6b7280;
+      font-weight: bold;
+      margin-right: 0.5rem;
+    }
+    
+    .step-indicator.active {
+      background-color: var(--secondary);
+      color: white;
+    }
+    
+    .step-indicator.completed {
+      background-color: var(--accent);
+      color: white;
+    }
+    
+    .amount-option {
+      border: 2px solid #e5e7eb;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .amount-option:hover, .amount-option.selected {
+      border-color: var(--secondary);
+      background-color: #f0f7ff;
+    }
+    
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .balance-card {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .user-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex">
+  <!-- Sidebar -->
+  <div class="sidebar w-64 hidden md:block mr-6">
+    <div class="flex items-center mb-8">
+      <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center mr-3">
+        <i class="fas fa-wallet text-blue-600"></i>
+      </div>
+      <h2 class="text-xl font-bold text-white">Student Wallet</h2>
+    </div>
+    
+    <div class="mb-8">
+      <a href="dashboard.html" class="nav-item">
+        <i class="fas fa-home"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="addmoney.html" class="nav-item">
+        <i class="fas fa-plus-circle"></i>
+        <span>Add Money</span>
+      </a>
+      <a href="#" class="nav-item active">
+        <i class="fas fa-paper-plane"></i>
+        <span>Send Money</span>
+      </a>
+      <a href="withdrawl.html" class="nav-item">
+        <i class="fas fa-money-bill-wave"></i>
+        <span>Withdraw</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-history"></i>
+        <span>Transaction History</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </a>
+    </div>
+    
+    <div class="mt-auto">
+      <div class="bg-white bg-opacity-20 rounded-lg p-4 mb-4">
+        <p class="text-white text-sm">Need help with transfers?</p>
+        <button class="mt-2 bg-white text-blue-600 py-2 px-4 rounded-lg text-sm font-medium w-full">
+          Contact Support
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-1 max-w-6xl p-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-8">
+      <div>
+        <h1 class="text-3xl font-bold text-white">Send Money</h1>
+        <p class="text-blue-100">Transfer money to friends and contacts instantly</p>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="relative">
+          <button class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white p-3 rounded-full transition">
+            <i class="fas fa-bell"></i>
+          </button>
+        </div>
+        <div class="bg-white rounded-full p-1 flex items-center">
+          <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-2">
+            <i class="fas fa-user text-blue-600"></i>
+          </div>
+          <span class="text-blue-900 font-medium mr-2" id="userName"></span>
+          <button id="logoutBtn" class="text-gray-500 hover:text-red-500 ml-2">
+            <i class="fas fa-sign-out-alt"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <!-- Available Balance -->
+      <div class="balance-card lg:col-span-1">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-blue-100">Available Balance</p>
+            <h2 id="balance" class="text-3xl font-bold my-2">₹0.00</h2>
+            <p class="text-blue-100 text-sm">Ready to send</p>
+          </div>
+          <div class="bg-white bg-opacity-20 p-3 rounded-full">
+            <i class="fas fa-wallet text-white text-xl"></i>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Transfer Limits -->
+      <div class="card p-6 lg:col-span-2">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+          <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+          Transfer Information
+        </h3>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <p class="text-sm text-gray-600">Daily Limit</p>
+            <p class="text-lg font-bold text-gray-800">UNLIMITED</p>
+          </div>
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <p class="text-sm text-gray-600">Processing Time</p>
+            <p class="text-lg font-bold text-gray-800">Instant</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Steps -->
+    <div class="card p-6 mb-6">
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center">
+          <div class="step-indicator completed">
+            <i class="fas fa-check text-xs"></i>
+          </div>
+          <div class="text-sm font-medium text-gray-700">Select Recipient</div>
+        </div>
+        <div class="flex-1 h-1 bg-green-500 mx-2"></div>
+        <div class="flex items-center">
+          <div class="step-indicator active">
+            2
+          </div>
+          <div class="text-sm font-medium text-gray-700">Enter Amount</div>
+        </div>
+        <div class="flex-1 h-1 bg-gray-200 mx-2"></div>
+        <div class="flex items-center">
+          <div class="step-indicator">
+            3
+          </div>
+          <div class="text-sm font-medium text-gray-500">Confirmation</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Send Money Form -->
+        <div>
+          <h2 class="text-xl font-semibold text-gray-800 mb-4">Transfer Details</h2>
+          
+          <!-- Send Money Form -->
+          <form id="sendForm" class="space-y-5">
+            <div>
+              <label class="block text-gray-700 font-medium mb-2">Receiver Mobile Number</label>
+              <div class="relative">
+                <span class="absolute left-3 top-3 text-gray-500">
+                  <i class="fas fa-mobile-alt"></i>
+                </span>
+                <input type="text" id="receiverMobile" placeholder="Enter mobile number" required
+                  class="w-full border rounded-lg pl-10 pr-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"/>
+              </div>
+              <div id="receiverInfo" class="mt-2">
+                <!-- Receiver info will appear here -->
+              </div>
+            </div>
+
+            <!-- Quick Amount Options -->
+            <div class="mb-4">
+              <h3 class="font-medium text-gray-700 mb-3">Quick Amounts</h3>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="amount-option" data-amount="100">
+                  <p class="font-semibold text-gray-800">₹100</p>
+                </div>
+                <div class="amount-option selected" data-amount="500">
+                  <p class="font-semibold text-gray-800">₹500</p>
+                </div>
+                <div class="amount-option" data-amount="1000">
+                  <p class="font-semibold text-gray-800">₹1000</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-gray-700 font-medium mb-2">Amount (₹)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-3 text-gray-500">₹</span>
+                <input type="number" id="amount" min="1" required value="500"
+                  class="w-full border rounded-lg px-10 py-3 focus:ring-2 focus:ring-blue-500 outline-none text-lg font-medium"/>
+              </div>
+              <p class="text-sm text-gray-500 mt-1">Minimum transfer: ₹10</p>
+            </div>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+              <div class="flex items-start">
+                <i class="fas fa-bolt text-blue-500 mt-0.5 mr-2"></i>
+                <div>
+                  <p class="font-medium text-blue-800">Instant Transfer</p>
+                  <p class="text-sm text-blue-700">Money will be transferred instantly to the recipient's wallet</p>
+                </div>
+              </div>
+            </div>
+            
+            <button type="submit"
+              class="w-full bg-green-600 hover:bg-green-700 text-white py-4 rounded-xl font-semibold transition transform hover:scale-105 flex items-center justify-center shadow-md">
+              <i class="fas fa-paper-plane mr-2"></i>
+              Send Money Now
+            </button>
+          </form>
+        </div>
+        
+        <!-- Recent Contacts & Information -->
+        <div>
+          <!-- Recent Contacts -->
+          <div class="card p-6 mb-6">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">Recent Contacts</h3>
+            <div id="recentContacts" class="space-y-3">
+              <!-- Recent contacts will be loaded here -->
+              <div class="text-center py-4 text-gray-500">
+                <i class="fas fa-users text-2xl mb-2 opacity-50"></i>
+                <p class="text-sm">No recent contacts</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Transfer Information -->
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-6">
+            <h4 class="font-semibold text-blue-800 mb-4 flex items-center">
+              <i class="fas fa-info-circle mr-2"></i>
+              Transfer Instructions
+            </h4>
+            <ul class="text-sm text-blue-700 space-y-3">
+              <li class="flex items-start">
+                <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                <span>Enter the recipient's registered mobile number</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                <span>Transfers are instant and free of charge</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                <span>Daily transfer limit is ₹15,000</span>
+              </li>
+              <li class="flex items-start">
+                <i class="fas fa-check-circle text-green-500 mr-2 mt-0.5"></i>
+                <span>You can only send to registered Student Wallet users</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Recent Transfers -->
+    <div class="card p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-semibold text-gray-800">Recent Transfers</h3>
+        <a href="#" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All</a>
+      </div>
+      <div id="recentTransfers" class="space-y-3">
+        <!-- Recent transfers will be loaded here -->
+        <div class="text-center py-8 text-gray-500">
+          <i class="fas fa-exchange-alt text-3xl mb-2 opacity-50"></i>
+          <p>No recent transfers</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-exclamation text-yellow-500 text-2xl"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">Confirm Transfer</h3>
+        <p class="text-gray-600">Please confirm your money transfer details</p>
+      </div>
+      
+      <div class="bg-gray-100 p-4 rounded-lg mb-6">
+        <div class="flex justify-between mb-3">
+          <span class="text-gray-600">Recipient:</span>
+          <span class="font-semibold" id="confirmRecipient">-</span>
+        </div>
+        <div class="flex justify-between mb-3">
+          <span class="text-gray-600">Mobile:</span>
+          <span class="font-semibold" id="confirmMobile">-</span>
+        </div>
+        <div class="flex justify-between mb-3">
+          <span class="text-gray-600">Amount:</span>
+          <span class="font-semibold text-green-600" id="confirmAmount">₹0.00</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Fee:</span>
+          <span class="font-semibold text-green-600">Free</span>
+        </div>
+      </div>
+      
+      <div class="flex space-x-3">
+        <button id="cancelTransfer" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-3 rounded-lg font-medium transition">
+          Cancel
+        </button>
+        <button id="confirmTransfer" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-medium transition">
+          Confirm & Send
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Modal -->
+  <div id="statusModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 text-center">
+      <div id="statusIcon" class="text-5xl mb-4">
+        <i class="fas fa-check-circle text-green-500"></i>
+      </div>
+      <h3 id="statusTitle" class="text-2xl font-bold text-gray-800 mb-2">Transfer Successful!</h3>
+      <p id="statusMessage" class="text-gray-600 mb-6">Your money has been sent successfully.</p>
+      <div class="bg-gray-100 p-4 rounded-lg mb-4 text-left">
+        <div class="flex justify-between mb-2">
+          <span class="text-gray-600">To:</span>
+          <span class="font-semibold" id="statusRecipient">-</span>
+        </div>
+        <div class="flex justify-between mb-2">
+          <span class="text-gray-600">Amount:</span>
+          <span class="font-semibold text-green-600" id="statusAmount">₹0.00</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Time:</span>
+          <span class="font-semibold" id="statusTime">Just now</span>
+        </div>
+      </div>
+      <button id="closeStatus" class="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-medium w-full">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    const isLoggedIn = localStorage.getItem("isLoggedIn");
+
+    if (!isLoggedIn || !user) {
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("userName").textContent = user.full_name;
+
+    // Fetch balance
+    async function fetchBalance() {
+      try {
+        const res = await fetch(`http://localhost:3000/balance/${user.id}`);
+        const data = await res.json();
+        if (data.success) {
+          const balanceEl = document.getElementById("balance");
+          balanceEl.textContent = `₹${parseFloat(data.balance).toFixed(2)}`;
+          
+          // Add pulse animation when balance updates
+          balanceEl.classList.add('pulse');
+          setTimeout(() => {
+            balanceEl.classList.remove('pulse');
+          }, 1000);
+        }
+      } catch (err) {
+        console.error("Error fetching balance:", err);
+      }
+    }
+
+    // Amount selection
+    document.querySelectorAll('.amount-option').forEach(option => {
+      option.addEventListener('click', function() {
+        document.querySelectorAll('.amount-option').forEach(o => o.classList.remove('selected'));
+        this.classList.add('selected');
+        document.getElementById('amount').value = this.getAttribute('data-amount');
+      });
+    });
+
+    let receiverId = null;
+    let receiverName = null;
+
+    // Fetch receiver name by mobile
+    document.getElementById('receiverMobile').addEventListener('blur', async () => {
+      const mobile = document.getElementById('receiverMobile').value.trim();
+      const receiverInfo = document.getElementById('receiverInfo');
+      receiverInfo.innerHTML = "";
+      receiverId = null;
+      receiverName = null;
+      
+      if (!mobile) return;
+
+      try {
+        const res = await fetch(`http://localhost:3000/find-user/${mobile}`);
+        const data = await res.json();
+        if (data.success) {
+          receiverInfo.innerHTML = `
+            <div class="flex items-center p-3 bg-green-50 border border-green-200 rounded-lg">
+              <div class="user-avatar mr-3">
+                ${data.user.full_name.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <p class="font-medium text-green-800">${data.user.full_name}</p>
+                <p class="text-sm text-green-600">Verified Student Wallet User</p>
+              </div>
+            </div>
+          `;
+          receiverId = data.user.id;
+          receiverName = data.user.full_name;
+        } else {
+          receiverInfo.innerHTML = `
+            <div class="flex items-center p-3 bg-red-50 border border-red-200 rounded-lg">
+              <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>
+              <p class="text-red-700">${data.message}</p>
+            </div>
+          `;
+        }
+      } catch (err) {
+        console.error(err);
+        receiverInfo.innerHTML = `
+          <div class="flex items-center p-3 bg-red-50 border border-red-200 rounded-lg">
+            <i class="fas fa-exclamation-triangle text-red-500 mr-2"></i>
+            <p class="text-red-700">Failed to fetch user information</p>
+          </div>
+        `;
+      }
+    });
+
+    // Handle send money form submission
+    document.getElementById("sendForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const mobile = document.getElementById("receiverMobile").value.trim();
+      const amount = parseFloat(document.getElementById("amount").value.trim());
+      const senderId = user.id;
+
+      if (!mobile || !amount || amount <= 0) {
+        showStatusModal('error', 'Missing Information', 'Please fill in valid details.');
+        return;
+      }
+
+      if (!receiverId) {
+        showStatusModal('error', 'Receiver Not Found', 'Please enter a valid registered mobile number.');
+        return;
+      }
+
+      if (amount < 10) {
+        showStatusModal('error', 'Minimum Amount', 'Minimum transfer amount is ₹10.');
+        return;
+      }
+
+      // Show confirmation modal
+      document.getElementById('confirmRecipient').textContent = receiverName;
+      document.getElementById('confirmMobile').textContent = mobile;
+      document.getElementById('confirmAmount').textContent = `₹${amount.toFixed(2)}`;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    });
+
+    // Confirm transfer
+    document.getElementById('confirmTransfer').addEventListener('click', async () => {
+      const mobile = document.getElementById("receiverMobile").value.trim();
+      const amount = parseFloat(document.getElementById("amount").value.trim());
+      const senderId = user.id;
+      
+      document.getElementById('confirmModal').classList.add('hidden');
+
+      try {
+        const res = await fetch("http://localhost:3000/send-money", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ senderId, receiverMobile: mobile, amount })
+        });
+
+        const data = await res.json();
+        
+        if (data.success) {
+          document.getElementById('statusRecipient').textContent = receiverName;
+          document.getElementById('statusAmount').textContent = `₹${amount.toFixed(2)}`;
+          document.getElementById('statusTime').textContent = new Date().toLocaleTimeString();
+          
+          showStatusModal('success', 'Transfer Successful!', data.message);
+          
+          // Clear form
+          document.getElementById('amount').value = '500';
+          document.getElementById('receiverMobile').value = '';
+          document.getElementById('receiverInfo').innerHTML = '';
+          receiverId = null;
+          receiverName = null;
+          
+          // Update balance
+          setTimeout(fetchBalance, 1000);
+          // Refresh recent transfers
+          setTimeout(fetchRecentTransfers, 1000);
+        } else {
+          showStatusModal('error', 'Transfer Failed', data.message);
+        }
+
+      } catch (err) {
+        console.error(err);
+        showStatusModal('error', 'Server Error', 'Unable to process your request. Please try again later.');
+      }
+    });
+
+    // Cancel transfer
+    document.getElementById('cancelTransfer').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+    });
+
+    // Close status modal
+    document.getElementById("closeStatus").addEventListener("click", function() {
+      document.getElementById("statusModal").classList.add("hidden");
+    });
+
+    // Show status modal helper
+    function showStatusModal(type, title, message) {
+      const statusIcon = document.getElementById("statusIcon");
+      const statusTitle = document.getElementById("statusTitle");
+      const statusMessage = document.getElementById("statusMessage");
+      
+      if (type === 'success') {
+        statusIcon.innerHTML = '<i class="fas fa-check-circle text-green-500"></i>';
+        statusTitle.textContent = title;
+      } else {
+        statusIcon.innerHTML = '<i class="fas fa-times-circle text-red-500"></i>';
+        statusTitle.textContent = title;
+      }
+      statusMessage.textContent = message;
+      document.getElementById("statusModal").classList.remove("hidden");
+    }
+
+    // Logout functionality
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "login.html";
+    });
+
+    // Fetch recent transfers
+    async function fetchRecentTransfers() {
+      try {
+        const res = await fetch(`http://localhost:3000/transactions/${user.id}`);
+        const data = await res.json();
+        if (data.success) {
+          const transfers = data.transactions.filter(t => t.type === 'Debit' && t.description?.includes('Transfer')).slice(0, 5);
+          const container = document.getElementById("recentTransfers");
+          
+          if (transfers.length === 0) {
+            container.innerHTML = `
+              <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-exchange-alt text-3xl mb-2 opacity-50"></i>
+                <p>No recent transfers</p>
+              </div>
+            `;
+          } else {
+            container.innerHTML = transfers.map(transfer => `
+              <div class="flex justify-between items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                <div class="flex items-center">
+                  <div class="user-avatar mr-3">
+                    <i class="fas fa-user"></i>
+                  </div>
+                  <div>
+                    <p class="font-medium text-gray-800">Money Transfer</p>
+                    <p class="text-sm text-gray-500">${new Date(transfer.date).toLocaleDateString()}</p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <p class="font-semibold text-red-600">-₹${parseFloat(transfer.amount).toFixed(2)}</p>
+                  <p class="text-sm text-gray-500">${transfer.status}</p>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching recent transfers:", err);
+      }
+    }
+
+    // Load initial data
+    fetchBalance();
+    fetchRecentTransfers();
+    
+    // Refresh balance every 5 seconds
+    setInterval(fetchBalance, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Wallet — Register</title>
+
+  <!-- Fonts + Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root{
+      --bg1:#0f172a;
+      --bg2:#0b1220;
+      --card:#fff;
+      --accent:#4f46e5;
+      --accent-2:#06b6d4;
+      --muted:#6b7280;
+      --success:#16a34a;
+      --danger:#dc2626;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+      color:#0f172a;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .card{
+      width:100%;
+      max-width:980px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,250,0.98));
+      border-radius:16px;
+      box-shadow: 0 10px 40px rgba(2,6,23,0.6);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 420px 1fr;
+    }
+
+    .left {
+      background: linear-gradient(180deg, rgba(79,70,229,0.08), rgba(6,182,212,0.04));
+      padding:32px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      align-items:flex-start;
+      justify-content:center;
+    }
+    .logo { display:flex; gap:12px; align-items:center; }
+    .logo img{ width:48px; height:48px; border-radius:8px; }
+    h1{ margin:0; font-size:20px; color:var(--bg1); }
+    p.lead{ margin:0; color:var(--muted); font-size:14px }
+
+    .progress {
+      width:100%;
+      background:rgba(255,255,255,0.25);
+      border-radius:999px;
+      padding:6px;
+      margin-top:8px;
+    }
+    .progress > i {
+      display:block;
+      height:10px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      width:0%;
+      transition: width .3s ease;
+    }
+
+    .right {
+      padding:28px;
+    }
+
+    .step {
+      display:none;
+      animation: fadeIn .18s ease;
+    }
+    .step.active { display:block; }
+
+    .form-row{ display:flex; gap:12px; }
+    .form-col{ flex:1; }
+    label{ font-size:13px; font-weight:600; color:#0f172a; display:block; margin-bottom:8px; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], select, textarea, input[type="password"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #e6e8eb;
+      background:#fff;
+      font-size:14px;
+      outline:none;
+    }
+    textarea{ min-height:90px; resize:vertical }
+
+    .hint{ font-size:13px; color:var(--muted); margin-top:6px; }
+
+    .files-row{ display:flex; gap:12px; align-items:center; }
+    .preview-box{
+      width:120px; height:90px; border-radius:8px; background:#fafafa; border:1px dashed #e6e8eb;
+      display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;
+    }
+    .preview-box img{ width:100%; height:100%; object-fit:cover }
+    .camera-controls{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+
+    .btn {
+      display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border-radius:10px; cursor:pointer;
+      border:0; font-weight:600; font-size:14px;
+    }
+    .btn.primary { background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff; }
+    .btn.ghost { background:transparent; color:var(--accent); border:1px solid rgba(79,70,229,0.12); }
+    .btn.danger { background:var(--danger); color:#fff; }
+    .btn.small { padding:6px 10px; font-size:13px; border-radius:8px; }
+
+    .nav-row { display:flex; justify-content:space-between; margin-top:18px; gap:8px;  }
+    .right .footer { margin-top:18px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+
+    .error { color:var(--danger); font-weight:600; margin-top:6px; }
+    .success { color:var(--success); font-weight:600; margin-top:6px; }
+
+    .review-item { background:#fff; border:1px solid #eef2ff; padding:12px; border-radius:8px; margin-bottom:8px; }
+
+    @keyframes fadeIn { from{opacity:0; transform: translateY(6px)} to{opacity:1; transform:none} }
+
+    /* Responsive */
+    @media (max-width:920px){
+      .card{ grid-template-columns: 1fr; }
+      .left{ order:2; padding:18px; }
+      .right{ order:1; padding:18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="application" aria-labelledby="regTitle">
+    <div class="left">
+      <div class="logo">
+        <img src="https://cdn-icons-png.flaticon.com/512/992/992703.png" alt="logo">
+        <div>
+          <h1 id="regTitle">Student Wallet</h1>
+          <p class="lead">Create your student banking account — secure & simple</p>
+        </div>
+      </div>
+
+      <div style="width:100%; margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <small style="color:var(--muted); font-weight:600;">Step <span id="currentStep">1</span> of 4</small>
+          <small style="color:var(--muted); font-size:13px">Secure • Encrypted • Cloud</small>
+        </div>
+
+        <div class="progress" aria-hidden="true" title="progress">
+          <i id="progressFill"></i>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <h3 style="margin:0 0 8px 0; font-size:16px">Quick tips</h3>
+        <ul style="margin:0; padding-left:18px; color:var(--muted); font-size:14px;">
+          <li>Use a clear selfie for profile photo</li>
+          <li>Upload a readable Aadhar (both sides if needed)</li>
+          <li>Signature image should be on white background</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="right">
+      <form id="wizardForm" enctype="multipart/form-data" novalidate>
+        <!-- STEP 1: Personal -->
+        <section class="step active" data-step="1">
+          <h2 style="margin-top:0">Personal details</h2>
+          <div class="form-row">
+            <div class="form-col">
+              <label for="full_name">Full name</label>
+              <input id="full_name" name="full_name" type="text" maxlength="100" required>
+            </div>
+            <div class="form-col">
+              <label for="mobile_no">Mobile number</label>
+              <input id="mobile_no" name="mobile_no" type="tel" pattern="[0-9]{10}" placeholder="10-digit" required>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:12px;">
+            <div class="form-col">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required>
+            </div>
+            <div class="form-col">
+              <label for="dob">Date of birth</label>
+              <input id="dob" name="dob" type="date" required>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label for="age">Age</label>
+            <input id="age" name="age" type="number" readonly placeholder="Auto calculated">
+            <div class="hint">You must be at least 13 years old</div>
+          </div>
+        </section>
+
+        <!-- STEP 2: Address -->
+        <section class="step" data-step="2">
+          <h2>Address</h2>
+          <div class="form-row">
+            <div class="form-col">
+              <label for="pincode">Pincode</label>
+              <input id="pincode" name="pincode" type="text" pattern="[0-9]{6}" maxlength="6" required>
+              <div id="pinHint" class="hint">Enter 6-digit pincode</div>
+            </div>
+            <div class="form-col">
+              <label for="city">City / Area</label>
+              <select id="city" name="city" required>
+                <option value="">Select city</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label for="full_address">Full address</label>
+            <textarea id="full_address" name="full_address" maxlength="500" required></textarea>
+          </div>
+        </section>
+
+        <!-- STEP 3: Documents -->
+        <section class="step" data-step="3">
+          <h2>Documents & Photo</h2>
+
+          <!-- Profile photo: camera capture -->
+          <div style="margin-bottom:12px;">
+            <label>Profile photo (selfie)</label>
+            <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
+              <div class="preview-box" id="profilePreview">
+                <span style="color:var(--muted); font-size:13px; padding:8px; text-align:center">No photo</span>
+              </div>
+
+              <div style="flex:1; min-width:240px;">
+                <div class="camera-controls">
+                  <button type="button" id="openCamera" class="btn ghost small"><i class="fa fa-video"></i> Open Camera</button>
+                  <button type="button" id="takePhoto" class="btn primary small" disabled><i class="fa fa-camera"></i> Take Photo</button>
+                  <button type="button" id="usePhoto" class="btn small" disabled>Use Photo</button>
+                  <button type="button" id="clearPhoto" class="btn small" disabled>Clear</button>
+                </div>
+
+                <div style="margin-top:8px;">
+                  <input id="profile_input" name="profile_image" type="file" accept="image/*" capture="user" style="display:block;">
+                  <div class="hint">You may use camera or upload a file.</div>
+                </div>
+
+                <div id="videoWrap" style="margin-top:8px; display:none;">
+                  <video id="video" autoplay playsinline style="width:100%; max-width:320px; border-radius:8px; border:1px solid #e6e8eb;"></video>
+                  <canvas id="canvas" style="display:none;"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aadhar upload -->
+          <div style="margin-bottom:12px;">
+            <label for="aadhar_input">Aadhar image</label>
+            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+              <div class="preview-box" id="aadharPreview"><span style="color:var(--muted); font-size:13px;">No file</span></div>
+              <div style="flex:1;">
+                <input id="aadhar_input" name="aadhar_image" type="file" accept="image/*" required>
+                <div class="hint">Upload clear photo of Aadhar card.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- signature upload -->
+          <div style="margin-bottom:4px;">
+            <label for="signature_input">Signature image</label>
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div class="preview-box" id="signaturePreview"><span style="color:var(--muted); font-size:13px;">No file</span></div>
+              <div style="flex:1;">
+                <input id="signature_input" name="signature_image" type="file" accept="image/*" required>
+                <div class="hint">Sign on white paper, take a clear photo.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4: Account & Review -->
+        <section class="step" data-step="4">
+          <h2>Account & Review</h2>
+
+          <div style="margin-bottom:12px;">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" minlength="6" required>
+            <div id="pwStrength" class="hint">Enter password</div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <label for="confirm_password">Confirm password</label>
+            <input id="confirm_password" name="confirm_password" type="password" required>
+            <div id="pwMatch" class="hint"></div>
+          </div>
+
+          <h3 style="margin-bottom:8px">Review</h3>
+          <div id="reviewArea">
+            <div class="review-item"><strong>Name:</strong> <span id="r_name"></span></div>
+            <div class="review-item"><strong>Mobile:</strong> <span id="r_mobile"></span></div>
+            <div class="review-item"><strong>Email:</strong> <span id="r_email"></span></div>
+            <div class="review-item"><strong>Address:</strong> <span id="r_address"></span></div>
+            <div class="review-item"><strong>Files:</strong>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <div class="preview-box" id="r_profileBox"></div>
+                <div class="preview-box" id="r_aadharBox"></div>
+                <div class="preview-box" id="r_sigBox"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="nav-row">
+          <div>
+            <button type="button" id="prevBtn" class="btn ghost small" disabled><i class="fa fa-chevron-left"></i> Back</button>
+          </div>
+          <div>
+            <button type="button" id="nextBtn" class="btn primary small">Next <i class="fa fa-chevron-right"></i></button>
+          </div>
+        </div>
+
+        <div class="right footer" style="margin-top:8px;">
+          <small style="color:var(--muted)">Already have an account? <a href="login.html">Login</a></small>
+          <div id="statusMsg" aria-live="polite" style="min-width:180px; text-align:right;"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+  // --- Helper & State ---
+  const steps = Array.from(document.querySelectorAll(".step"));
+  let current = 0;
+  const totalSteps = steps.length;
+
+  const progressFill = document.getElementById("progressFill");
+  const currentStepEl = document.getElementById("currentStep");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const statusMsg = document.getElementById("statusMsg");
+
+  const form = document.getElementById("wizardForm");
+
+  // File inputs & previews
+  const profileInput = document.getElementById("profile_input");
+  const aadharInput = document.getElementById("aadhar_input");
+  const signatureInput = document.getElementById("signature_input");
+
+  const profilePreview = document.getElementById("profilePreview");
+  const aadharPreview = document.getElementById("aadharPreview");
+  const signaturePreview = document.getElementById("signaturePreview");
+
+  const r_name = document.getElementById("r_name");
+  const r_mobile = document.getElementById("r_mobile");
+  const r_email = document.getElementById("r_email");
+  const r_address = document.getElementById("r_address");
+  const r_profileBox = document.getElementById("r_profileBox");
+  const r_aadharBox = document.getElementById("r_aadharBox");
+  const r_sigBox = document.getElementById("r_sigBox");
+
+  // Camera variables
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  let stream = null;
+  let capturedProfileFile = null; // File from camera capture
+
+  // Password
+  const password = document.getElementById("password");
+  const confirm_password = document.getElementById("confirm_password");
+  const pwStrength = document.getElementById("pwStrength");
+  const pwMatch = document.getElementById("pwMatch");
+
+  // Pincode
+  const pincode = document.getElementById("pincode");
+  const cityEl = document.getElementById("city");
+  const pinHint = document.getElementById("pinHint");
+
+  // Age
+  const dob = document.getElementById("dob");
+  const age = document.getElementById("age");
+
+  // Camera buttons
+  const openCameraBtn = document.getElementById("openCamera");
+  const takePhotoBtn = document.getElementById("takePhoto");
+  const usePhotoBtn = document.getElementById("usePhoto");
+  const clearPhotoBtn = document.getElementById("clearPhoto");
+  const videoWrap = document.getElementById("videoWrap");
+
+  // initialize
+  updateProgress();
+
+  // --- Navigation ---
+  prevBtn.addEventListener("click", () => {
+    if (current === 0) return;
+    showStep(current - 1);
+  });
+
+  nextBtn.addEventListener("click", async () => {
+    // If last step -> submit
+    if (current === totalSteps - 1) {
+      await handleSubmit();
+      return;
+    }
+
+    // Validate current step
+    const ok = validateStep(current);
+    if (!ok) return;
+
+    // Move forward
+    showStep(current + 1);
+    if (current === totalSteps - 1) {
+      nextBtn.textContent = "Submit";
+    } else {
+      nextBtn.innerHTML = `Next <i class="fa fa-chevron-right"></i>`;
+    }
+  });
+
+  function showStep(index) {
+    steps[current].classList.remove("active");
+    current = index;
+    steps[current].classList.add("active");
+    prevBtn.disabled = current === 0;
+    nextBtn.innerHTML = current === totalSteps - 1 ? "Submit" : `Next <i class="fa fa-chevron-right"></i>`;
+    currentStepEl.textContent = (current + 1);
+    updateProgress();
+
+    // if reviewing, fill review
+    if (current === totalSteps - 1) fillReview();
+  }
+
+  function updateProgress() {
+    const pct = Math.round(((current + 1) / totalSteps) * 100);
+    progressFill.style.width = pct + "%";
+  }
+
+  // --- Step validation ---
+  function validateStep(idx) {
+    statusMsg.textContent = "";
+    if (idx === 0) {
+      // personal
+      const f = document.getElementById("full_name");
+      const m = document.getElementById("mobile_no");
+      const e = document.getElementById("email");
+      const d = document.getElementById("dob");
+
+      if (!f.value.trim()) { setStatus("Please enter your full name", "error"); f.focus(); return false; }
+      if (!/^\d{10}$/.test(m.value)) { setStatus("Enter a valid 10-digit mobile number", "error"); m.focus(); return false; }
+      if (!e.value || !e.checkValidity()) { setStatus("Enter a valid email", "error"); e.focus(); return false; }
+      if (!d.value) { setStatus("Select your date of birth", "error"); d.focus(); return false; }
+      // minimal age check
+      if (!age.value || Number(age.value) < 13) { setStatus("You must be at least 13 years old", "error"); d.focus(); return false; }
+      return true;
+    } else if (idx === 1) {
+      // address
+      const pin = pincode.value;
+      const city = cityEl.value;
+      const full_address = document.getElementById("full_address");
+      if (!/^\d{6}$/.test(pin)) { setStatus("Enter a valid 6-digit pincode", "error"); pincode.focus(); return false; }
+      if (!city) { setStatus("Select your city/area from the dropdown", "error"); cityEl.focus(); return false; }
+      if (!full_address.value.trim()) { setStatus("Enter your full address", "error"); full_address.focus(); return false; }
+      return true;
+    } else if (idx === 2) {
+      // files
+      if (!capturedProfileFile && (!profileInput.files || !profileInput.files[0])) { setStatus("Provide a profile photo (camera or upload)", "error"); profileInput.focus(); return false; }
+      if (!aadharInput.files || !aadharInput.files[0]) { setStatus("Upload Aadhar image", "error"); aadharInput.focus(); return false; }
+      if (!signatureInput.files || !signatureInput.files[0]) { setStatus("Upload signature image", "error"); signatureInput.focus(); return false; }
+      return true;
+    }
+    return true;
+  }
+
+  function setStatus(text, type="") {
+    statusMsg.textContent = text;
+    statusMsg.style.color = type === "error" ? "#ff4d4f" : "#16a34a";
+  }
+
+  // --- Age calc ---
+  dob.addEventListener("change", () => {
+    const d = new Date(dob.value);
+    const t = new Date();
+    if (!d || isNaN(d)) { age.value = ""; return; }
+    if (d > t) { age.value = ""; setStatus("Date of birth cannot be in the future", "error"); return; }
+    let a = t.getFullYear() - d.getFullYear();
+    const m = t.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && t.getDate() < d.getDate())) a--;
+    age.value = a >= 0 && isFinite(a) ? a : "";
+    if (a < 13) setStatus("You must be at least 13 years old", "error");
+    else setStatus("", "");
+  });
+
+  // --- Pincode lookup ---
+  pincode.addEventListener("blur", async () => {
+    const pin = pincode.value.trim();
+    cityEl.innerHTML = '<option value="">Loading...</option>';
+    if (!/^\d{6}$/.test(pin)) {
+      pinHint.textContent = "Enter a valid 6-digit pincode";
+      cityEl.innerHTML = '<option value="">Select city</option>';
+      return;
+    }
+    pinHint.textContent = "Searching post offices...";
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`, { signal: controller.signal });
+      clearTimeout(timeoutId);
+      const data = await res.json();
+      if (!data || !Array.isArray(data) || data[0].Status !== "Success") {
+        pinHint.textContent = "Pincode not found";
+        cityEl.innerHTML = '<option value="">Select city</option>';
+        return;
+      }
+      const offices = data[0].PostOffice || [];
+      cityEl.innerHTML = '<option value="">Select city</option>';
+      offices.forEach(o => {
+        const opt = document.createElement("option");
+        opt.value = `${o.Name}, ${o.District}, ${o.State}`;
+        opt.textContent = `${o.Name} (${o.District})`;
+        cityEl.appendChild(opt);
+      });
+      pinHint.textContent = `Found ${offices.length} location(s)`;
+    } catch (err) {
+      pinHint.textContent = "Error fetching pincode";
+      cityEl.innerHTML = '<option value="">Select city</option>';
+    }
+  });
+
+  // --- File previews ---
+  function readPreview(file, previewEl) {
+    if (!file) {
+      previewEl.innerHTML = '<span style="color:var(--muted); font-size:13px; padding:8px; text-align:center">No file</span>';
+      return;
+    }
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    previewEl.innerHTML = "";
+    previewEl.appendChild(img);
+  }
+
+  profileInput.addEventListener("change", () => {
+    capturedProfileFile = null; // if they upload a file after capturing, discard captured
+    const f = profileInput.files[0];
+    readPreview(f, profilePreview);
+  });
+
+  aadharInput.addEventListener("change", () => {
+    const f = aadharInput.files[0];
+    readPreview(f, aadharPreview);
+  });
+
+  signatureInput.addEventListener("change", () => {
+    const f = signatureInput.files[0];
+    readPreview(f, signaturePreview);
+  });
+
+  // --- Camera capture (desktop + mobile) ---
+  openCameraBtn.addEventListener("click", async () => {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("Camera API not supported in this browser.");
+        return;
+      }
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+      video.srcObject = stream;
+      videoWrap.style.display = "block";
+      takePhotoBtn.disabled = false;
+      openCameraBtn.disabled = true;
+      clearPhotoBtn.disabled = false;
+    } catch (err) {
+      console.error(err);
+      alert("Could not access camera. Try allowing camera permission or upload a file instead.");
+    }
+  });
+
+  takePhotoBtn.addEventListener("click", () => {
+    if (!stream) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => {
+      // create file from blob
+      const file = new File([blob], `profile_${Date.now()}.jpg`, { type: "image/jpeg" });
+      capturedProfileFile = file;
+      readPreview(file, profilePreview);
+      usePhotoBtn.disabled = false;
+    }, "image/jpeg", 0.92);
+  });
+
+  usePhotoBtn.addEventListener("click", () => {
+    // place capturedProfileFile as the file that will be used on submit (we already have it in capturedProfileFile)
+    setStatus("Captured photo ready to use", "ok");
+    // stop stream
+    closeCamera();
+  });
+
+  clearPhotoBtn.addEventListener("click", () => {
+    capturedProfileFile = null;
+    profileInput.value = "";
+    readPreview(null, profilePreview);
+    setStatus("", "");
+    closeCamera();
+  });
+
+  function closeCamera() {
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+    videoWrap.style.display = "none";
+    openCameraBtn.disabled = false;
+    takePhotoBtn.disabled = true;
+    usePhotoBtn.disabled = true;
+    clearPhotoBtn.disabled = true;
+  }
+
+  // --- Password strength & match ---
+  function checkPasswordStrength(pw) {
+    let score = 0;
+    if (pw.length >= 10) score += 2;
+    else if (pw.length >= 6) score += 1;
+    if (/[A-Z]/.test(pw)) score += 1;
+    if (/[a-z]/.test(pw)) score += 1;
+    if (/[0-9]/.test(pw)) score += 1;
+    if (/[^A-Za-z0-9]/.test(pw)) score += 1;
+    return score;
+  }
+
+  password.addEventListener("input", () => {
+    const val = password.value;
+    const score = checkPasswordStrength(val);
+    if (!val) { pwStrength.textContent = "Enter password"; pwStrength.style.color = "var(--muted)"; }
+    else if (score <= 2) { pwStrength.textContent = "Weak"; pwStrength.style.color = "#f97316"; }
+    else if (score <= 4) { pwStrength.textContent = "Fair / ok"; pwStrength.style.color = "#f59e0b"; }
+    else { pwStrength.textContent = "Strong"; pwStrength.style.color = "#16a34a"; }
+    checkMatch();
+  });
+
+  confirm_password.addEventListener("input", checkMatch);
+  function checkMatch() {
+    if (!confirm_password.value) { pwMatch.textContent = ""; return; }
+    if (password.value === confirm_password.value) {
+      pwMatch.textContent = "Passwords match ✓";
+      pwMatch.style.color = "#16a34a";
+    } else {
+      pwMatch.textContent = "Passwords do not match ✗";
+      pwMatch.style.color = "#ff4d4f";
+    }
+  }
+
+  // --- Fill review area ---
+  function fillReview() {
+    r_name.textContent = document.getElementById("full_name").value || "-";
+    r_mobile.textContent = document.getElementById("mobile_no").value || "-";
+    r_email.textContent = document.getElementById("email").value || "-";
+    r_address.textContent = (document.getElementById("full_address").value || "-") + " (" + (cityEl.value || "") + ")";
+
+    // preview boxes
+    r_profileBox.innerHTML = "";
+    let pfile = capturedProfileFile || profileInput.files[0];
+    if (pfile) {
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(pfile);
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      r_profileBox.appendChild(img);
+    } else r_profileBox.innerHTML = '<span style="color:var(--muted); padding:6px">No photo</span>';
+
+    r_aadharBox.innerHTML = "";
+    if (aadharInput.files[0]) {
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(aadharInput.files[0]);
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      r_aadharBox.appendChild(img);
+    } else r_aadharBox.innerHTML = '<span style="color:var(--muted); padding:6px">No file</span>';
+
+    r_sigBox.innerHTML = "";
+    if (signatureInput.files[0]) {
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(signatureInput.files[0]);
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      r_sigBox.appendChild(img);
+    } else r_sigBox.innerHTML = '<span style="color:var(--muted); padding:6px">No file</span>';
+  }
+
+  // --- Submit handler (final) ---
+  async function handleSubmit() {
+    // final validations
+    if (!password.value || password.value.length < 6) { setStatus("Password too short", "error"); return; }
+    if (password.value !== confirm_password.value) { setStatus("Passwords do not match", "error"); return; }
+    const score = checkPasswordStrength(password.value);
+    if (score < 2) { setStatus("Password is too weak", "error"); return; }
+
+    // Build FormData
+    const fd = new FormData();
+    // fields
+    ["full_name","mobile_no","email","dob","age","pincode","city","full_address"].forEach(name => {
+      const el = document.querySelector(`[name="${name}"]`);
+      if (el) fd.append(name, el.value || "");
+    });
+    fd.append("password", password.value);
+
+    // files: prefer capturedProfileFile if present
+    if (capturedProfileFile) fd.append("profile_image", capturedProfileFile);
+    else if (profileInput.files[0]) fd.append("profile_image", profileInput.files[0]);
+
+    if (aadharInput.files[0]) fd.append("aadhar_image", aadharInput.files[0]);
+    if (signatureInput.files[0]) fd.append("signature_image", signatureInput.files[0]);
+
+    // Submit via fetch
+    try {
+      setStatus("Uploading... please wait");
+      nextBtn.disabled = true;
+      prevBtn.disabled = true;
+      const res = await fetch("http://localhost:3000/register", {
+        method: "POST",
+        body: fd
+      });
+      const data = await res.json();
+      if (data && data.success) {
+        setStatus("Registration successful! Redirecting...", "ok");
+        // reset
+        // optionally redirect after short delay
+        setTimeout(()=> {
+          window.location.href = data.redirect || "dashboard.html";
+        }, 1200);
+      } else {
+        setStatus(data?.message || "Registration failed", "error");
+        nextBtn.disabled = false;
+        prevBtn.disabled = false;
+      }
+    } catch (err) {
+      console.error(err);
+      setStatus("Server error. Make sure the server is running.", "error");
+      nextBtn.disabled = false;
+      prevBtn.disabled = false;
+    }
+  }
+
+  // Cleanup on page unload
+  window.addEventListener("beforeunload", () => {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+  });
+
+  // expose readPreview to initial state
+  readPreview(null, profilePreview);
+  readPreview(null, aadharPreview);
+  readPreview(null, signaturePreview);
+
+  // initial date max for DOB (13 years)
+  (function setMaxDOB(){
+    const today = new Date();
+    const max = new Date(today.getFullYear() - 13, today.getMonth(), today.getDate());
+    document.getElementById("dob").max = max.toISOString().split('T')[0];
+  })();
+
+</script>
+</body>
+</html>

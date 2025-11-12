@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Wallet | Login</title>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/992/992703.png"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #6366f1;
+      --primary-dark: #4338ca;
+      --secondary: #0ea5e9;
+      --success: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --dark: #1e293b;
+      --light: #f8fafc;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      font-family: "Inter", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-animation {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .bg-animation::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(79, 70, 229, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+      animation: rotate 20s linear infinite;
+    }
+
+    .bg-animation::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.05) 0%, rgba(79, 70, 229, 0.05) 100%);
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .login-container {
+      display: flex;
+      width: 100%;
+      max-width: 1000px;
+      min-height: 600px;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      animation: slideIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .login-card {
+      background: rgba(248, 250, 252, 0.95);
+      padding: 3rem 2.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+
+    .welcome-section {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem 2.5rem;
+      color: white;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: white;
+    }
+
+    .welcome-section::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 100%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 70%);
+      animation: float 15s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    .welcome-section .logo-container {
+      margin-bottom: 1.5rem;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .welcome-section h1 {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .welcome-section p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 300px;
+      line-height: 1.6;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .logo-container {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .logo-container::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 2px;
+    }
+
+    .input-group { 
+      position: relative; 
+      margin-bottom: 1.5rem; 
+    }
+    
+    .input-group i { 
+      position: absolute; 
+      left: 16px; 
+      top: 50%; 
+      transform: translateY(-50%); 
+      color: #888; 
+      transition: color 0.3s;
+      z-index: 2;
+    }
+    
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px 14px 48px;
+      border: 2px solid #e2e8f0;
+      border-radius: 0.75rem;
+      font-size: 15px;
+      transition: all 0.3s;
+      background-color: white;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .input-group input:focus { 
+      outline: none; 
+      border-color: var(--primary);
+      background-color: white;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .input-group input:focus + i {
+      color: var(--primary);
+    }
+    
+    .password-toggle { 
+      position: absolute; 
+      right: 16px; 
+      top: 50%; 
+      transform: translateY(-50%); 
+      cursor: pointer; 
+      color: #888;
+      transition: color 0.3s;
+      z-index: 2;
+    }
+    
+    .password-toggle:hover {
+      color: var(--primary);
+    }
+
+    button {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      font-weight: 600;
+      padding: 14px;
+      border-radius: 0.75rem;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(79, 70, 229, 0.4);
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+    }
+    
+    button:hover::before {
+      left: 100%;
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: 0 4px 6px rgba(79, 70, 229, 0.2);
+    }
+
+    #message { 
+      margin-top: 1rem; 
+      font-weight: 500; 
+      display: none; 
+      padding: 12px 16px;
+      border-radius: 0.75rem;
+      text-align: left;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    #message.error { 
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--error);
+      border-left: 4px solid var(--error);
+    }
+    
+    #message.success { 
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border-left: 4px solid var(--success);
+    }
+    
+    #message.warning { 
+      background-color: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border-left: 4px solid var(--warning);
+    }
+    
+    .message-icon {
+      margin-right: 8px;
+    }
+    
+    .forgot-password {
+      display: block;
+      text-align: right;
+      margin-top: -0.75rem;
+      margin-bottom: 1.5rem;
+      font-size: 14px;
+      color: var(--primary);
+      text-decoration: none;
+      transition: color 0.3s;
+      font-weight: 500;
+    }
+    
+    .forgot-password:hover {
+      color: var(--primary-dark);
+      text-decoration: underline;
+    }
+    
+    .social-login {
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid #e2e8f0;
+    }
+    
+    .social-login p {
+      margin-bottom: 1rem;
+      color: #64748b;
+      font-size: 14px;
+      position: relative;
+      text-align: center;
+    }
+    
+    .social-login p::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 30%;
+      height: 1px;
+      background-color: #e2e8f0;
+    }
+    
+    .social-login p::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: 30%;
+      height: 1px;
+      background-color: #e2e8f0;
+    }
+    
+    .social-buttons {
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .social-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 0.75rem;
+      background: white;
+      color: #475569;
+      font-weight: 500;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    
+    .social-btn:hover {
+      border-color: var(--primary);
+      background-color: #f8fafc;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    
+    .social-btn.google:hover {
+      border-color: #ea4335;
+      color: #ea4335;
+    }
+    
+    .social-btn.github:hover {
+      border-color: #333;
+      color: #333;
+    }
+    
+    .remember-me {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      font-size: 14px;
+      color: #475569;
+    }
+    
+    .remember-me input {
+      margin-right: 8px;
+      accent-color: var(--primary);
+    }
+    
+    .loading-dots {
+      display: inline-block;
+      position: relative;
+      width: 80px;
+      height: 20px;
+    }
+    
+    .loading-dots div {
+      position: absolute;
+      top: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      animation-timing-function: cubic-bezier(0, 1, 1, 0);
+    }
+    
+    .loading-dots div:nth-child(1) {
+      left: 8px;
+      animation: loading-dots1 0.6s infinite;
+    }
+    
+    .loading-dots div:nth-child(2) {
+      left: 8px;
+      animation: loading-dots2 0.6s infinite;
+    }
+    
+    .loading-dots div:nth-child(3) {
+      left: 32px;
+      animation: loading-dots2 0.6s infinite;
+    }
+    
+    .loading-dots div:nth-child(4) {
+      left: 56px;
+      animation: loading-dots3 0.6s infinite;
+    }
+    
+    @keyframes loading-dots1 {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes loading-dots3 {
+      0% { transform: scale(1); }
+      100% { transform: scale(0); }
+    }
+    
+    @keyframes loading-dots2 {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(24px, 0); }
+    }
+    
+    /* Floating shapes animation */
+    .floating-shapes {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+    
+    .shape {
+      position: absolute;
+      opacity: 0.1;
+      animation: float-shapes 15s infinite linear;
+    }
+    
+    .shape:nth-child(1) {
+      width: 80px;
+      height: 80px;
+      background: var(--primary);
+      border-radius: 50%;
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+    
+    .shape:nth-child(2) {
+      width: 100px;
+      height: 100px;
+      background: var(--secondary);
+      border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+      top: 70%;
+      left: 80%;
+      animation-delay: -5s;
+    }
+    
+    .shape:nth-child(3) {
+      width: 60px;
+      height: 60px;
+      background: var(--success);
+      border-radius: 20% 80% 80% 20% / 20% 20% 80% 80%;
+      top: 20%;
+      left: 85%;
+      animation-delay: -10s;
+    }
+    
+    @keyframes float-shapes {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+      33% {
+        transform: translate(30px, -50px) rotate(120deg);
+      }
+      66% {
+        transform: translate(-20px, 20px) rotate(240deg);
+      }
+      100% {
+        transform: translate(0, 0) rotate(360deg);
+      }
+    }
+    
+    /* Responsive styles */
+    @media (max-width: 768px) {
+      .login-container {
+        flex-direction: column;
+        max-width: 420px;
+      }
+      
+      .welcome-section {
+        display: none;
+      }
+      
+      .login-card {
+        padding: 2.5rem 1.5rem;
+      }
+      
+      .social-buttons {
+        flex-direction: column;
+      }
+    }
+    
+    @media (min-width: 769px) {
+      .mobile-welcome {
+        display: none;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 2.5rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-animation"></div>
+  <div class="floating-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+  
+  <div class="login-container">
+    <div class="welcome-section">
+      <div class="logo-container">
+        <img src="https://cdn-icons-png.flaticon.com/512/992/992703.png" alt="Logo" class="w-16 mx-auto">
+      </div>
+      <h1>Welcome Back</h1>
+      <p>Login to your Student Wallet account to manage your finances and track your expenses.</p>
+    </div>
+    
+    <div class="login-card">
+      <div class="mobile-welcome">
+        <div class="logo-container">
+          <img src="https://cdn-icons-png.flaticon.com/512/992/992703.png" alt="Logo" class="w-16 mx-auto">
+        </div>
+        <h1 class="text-2xl font-bold mb-2 text-gray-800">Welcome Back</h1>
+        <p class="text-gray-500 mb-6">Login to your Student Wallet account</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="email" placeholder="Enter your email" required>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" placeholder="Enter your password" required>
+          <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+        </div>
+        
+        <div class="remember-me">
+          <input type="checkbox" id="rememberMe">
+          <label for="rememberMe">Remember me</label>
+        </div>
+        
+        <a href="#" class="forgot-password" id="forgotPassword">Forgot password?</a>
+        
+        <button type="submit" id="loginBtn">
+          <span id="btnText">Login</span>
+          <div id="btnLoader" class="loading-dots" style="display: none;">
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+          </div>
+        </button>
+        
+        <div id="message"></div>
+      </form>
+
+
+
+      <p class="mt-6 text-gray-500 text-sm text-center">
+        New here? <a href="register.html" class="text-blue-600 font-medium hover:underline">Create an account</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // Password toggle
+    $("togglePassword").addEventListener("click", () => {
+      const password = $("password");
+      const type = password.type === "password" ? "text" : "password";
+      password.type = type;
+      $("togglePassword").className = type === "password" ? "fas fa-eye password-toggle" : "fas fa-eye-slash password-toggle";
+    });
+
+    const showMessage = (text, type = "") => {
+      const msg = $("message");
+      let icon = '';
+      
+      if (type === "success") {
+        icon = '<i class="fas fa-check-circle message-icon"></i>';
+      } else if (type === "error") {
+        icon = '<i class="fas fa-exclamation-circle message-icon"></i>';
+      } else if (type === "warning") {
+        icon = '<i class="fas fa-exclamation-triangle message-icon"></i>';
+      }
+      
+      msg.innerHTML = icon + text;
+      msg.className = type;
+      msg.style.display = "block";
+    };
+
+    // Form submit
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      const rememberMe = $("rememberMe").checked;
+
+      // Basic client-side validation
+      if (!email || !password) {
+        showMessage("Please fill in all required fields", "error");
+        return;
+      }
+
+      if (!/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(email)) {
+        showMessage("Please enter a valid email address", "error");
+        return;
+      }
+
+      $("loginBtn").disabled = true;
+      $("btnText").style.display = "none";
+      $("btnLoader").style.display = "inline-block";
+
+      try {
+        const res = await fetch("http://localhost:3000/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, rememberMe }),
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          showMessage("Login successful! Redirecting to dashboard...", "success");
+          localStorage.setItem("user", JSON.stringify(result.user));
+          localStorage.setItem("isLoggedIn", "true");
+          
+          if (rememberMe) {
+            localStorage.setItem("rememberMe", "true");
+          }
+          
+          setTimeout(() => { window.location.href = "dashboard.html"; }, 1500);
+        } else {
+          showMessage(result.message || "Invalid credentials. Please try again.", "error");
+        }
+      } catch (error) {
+        console.error("Login error:", error);
+        showMessage("Server error. Please try again later.", "error");
+      }
+
+      $("loginBtn").disabled = false;
+      $("btnText").style.display = "inline-block";
+      $("btnLoader").style.display = "none";
+    });
+
+    // Check if user wanted to be remembered
+    document.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem("rememberMe") === "true") {
+        $("rememberMe").checked = true;
+        
+        // In a real app, you might auto-fill the email here
+        // from secure storage (not localStorage for security)
+      }
+    });
+
+    // Social login buttons (placeholder functionality)
+    document.querySelectorAll('.social-btn').forEach(button => {
+      button.addEventListener('click', (e) => {
+        e.preventDefault();
+        const provider = button.classList.contains('google') ? 'Google' : 'GitHub';
+        showMessage(`${provider} login is not implemented in this demo`, "warning");
+      });
+    });
+
+    // Forgot password functionality
+    document.querySelector('.forgot-password').addEventListener('click', (e) => {
+      e.preventDefault();
+      showMessage("Password reset functionality is not implemented in this demo", "warning");
+    });
+  </script>
+</body>
+</html>
